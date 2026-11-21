@@ -7,7 +7,13 @@
 -- Injected deps (never called from WoW directly):
 --   now()        -> seconds (the wow/ layer passes `time()`: survives /reload and relog)
 --   isSecret(v)  -> boolean (issecretvalue)
---   resolve(instanceID, name) -> { order, rare } | nil   (core/Dungeons.find + learned IDs)
+--   resolve(instanceID, name, index, size) -> { order, rare, dungeon } | nil
+--                (core/Dungeons.find + learned IDs; index/size = position in the lockout list)
+--   hasWings(instanceID) -> boolean   (core/Dungeons.hasWings: several wings, one lockout)
+--
+-- Wings (Scarlet Monastery, docs/28): one run per WING. `wing` is the dungeon key of the wing,
+-- `wingSure` says a boss confirmed it (the door only makes it probable). Once known, only the
+-- bosses of that wing are kept; until then the run of a dungeon with wings never finishes.
 --
 -- With a resolver the list follows the ROUTE (data order; unknown names after, in arrival
 -- order; rares last) and rares never count for total()/killedCount()/the end of the run.
@@ -26,7 +32,7 @@ local FIELDS = {
   "instanceID", "name", "difficulty", "startedAt", "finishedAt",
   "listKnown", "xp", "degraded", "archived", "endedAt", "lockKilled", "copy",
   "pausedAt", "pausedTotal", "deaths", "pb", "newRecord", "copper", "group", "levels", "trash",
-  "char", "waiting", "clockAt",
+  "char", "waiting", "clockAt", "wing", "wingSure", "instanceName", "entryPos",
 }
 
 -- A kill (PARTY_KILL) and a boss event this close are the same death (ForeverDungeonJournal
@@ -40,6 +46,7 @@ function Run.new(info, deps)
   self._now = deps.now or defaultNow
   self._isSecret = deps.isSecret or never
   self._resolve = deps.resolve
+  self._hasWings = deps.hasWings
   self._seq = 0
   self.instanceID = info.instanceID
   self.name = info.name or "?"
@@ -71,6 +78,10 @@ function Run.new(info, deps)
   -- counting from startedAt.
   self.waiting = info.waitCombat == true or nil
   self.clockAt = nil
+  self.wing = nil         -- dungeon key of the wing (docs/28); nil = unknown or no wings
+  self.wingSure = nil     -- true once a boss confirmed the wing
+  self.instanceName = nil -- GetInstanceInfo name, kept when `name` becomes the wing's label
+  self.entryPos = nil     -- last outdoor sample before entering { map, x, y } (door learning)
   return self
 end
 
@@ -127,9 +138,9 @@ function Run:_find(name)
   end
 end
 
-function Run:_add(name)
+function Run:_add(name, index, size)
   self._seq = self._seq + 1
-  local b = { name = name, killed = false, seq = self._seq }
+  local b = { name = name, killed = false, seq = self._seq, lockIndex = index, lockSize = size }
   self:_classify(b)
   self.bosses[#self.bosses + 1] = b
   return b
@@ -139,12 +150,44 @@ end
 -- later call, e.g. after the wow/ layer learned its encounterID).
 function Run:_classify(b)
   if b.order or not self._resolve then return false end
-  local ok, info = pcall(self._resolve, self.instanceID, b.name)
+  local ok, info = pcall(self._resolve, self.instanceID, b.name, b.lockIndex, b.lockSize)
   if not ok or type(info) ~= "table" or type(info.order) ~= "number" then return false end
   b.order = info.order
   b.rare = info.rare == true or nil
   b.kind = info.kind
+  b.wing = info.dungeon
   return true
+end
+
+function Run:hasWings()
+  if not self._hasWings then return false end
+  local ok, v = pcall(self._hasWings, self.instanceID)
+  return ok and v == true
+end
+
+-- Wing of a lockout entry (resolved without adding it), or nil.
+function Run:_entryWing(name, index, size)
+  if not self._resolve then return nil end
+  local ok, info = pcall(self._resolve, self.instanceID, name, index, size)
+  if ok and type(info) == "table" then return info.dungeon end
+end
+
+-- Is this entry of the run's wing? Always true without a known wing.
+function Run:_inWing(name, index, size)
+  if not self.wing then return true end
+  return self:_entryWing(name, index, size) == self.wing
+end
+
+-- Drops the bosses that belong to another wing (or to no known wing). Returns true if any.
+function Run:_dropOtherWings()
+  if not self.wing then return false end
+  local keep = {}
+  for _, b in ipairs(self.bosses) do
+    if b.wing == self.wing then keep[#keep + 1] = b end
+  end
+  local dropped = #keep ~= #self.bosses
+  self.bosses = keep
+  return dropped
 end
 
 -- Route order: known bosses by data order, then unknown ones by arrival, then rares.
@@ -170,6 +213,7 @@ function Run:reclassify()
   for _, b in ipairs(self.bosses) do
     if self:_classify(b) then changed = true end
   end
+  if self:_dropOtherWings() then changed = true end
   if changed then self:_sort() end
   return changed
 end
@@ -185,6 +229,7 @@ end
 
 function Run:_checkFinished()
   if self.finishedAt or not self.listKnown then return false end
+  if not self.wing and self:hasWings() then return false end   -- which wing is "every boss"?
   local total = self:total()
   if total > 0 and self:killedCount() == total then
     self.finishedAt = self._now()
@@ -215,12 +260,13 @@ function Run:setBosses(list)
 
   local firstList = not self.listKnown
   local changed = false
-  for _, entry in ipairs(list) do
+  for i, entry in ipairs(list) do
     local name = entry.name
-    if self:_validName(name) then
+    local index, size = entry.index or i, entry.size or #list
+    if self:_validName(name) and self:_inWing(name, index, size) then
       local b = self:_find(name)
       if not b then
-        b = self:_add(name)
+        b = self:_add(name, index, size)
         changed = true
         if entry.killed == true then
           b.killed = true
@@ -234,6 +280,7 @@ function Run:setBosses(list)
       end
     end
   end
+  -- The lockout's own count is over the WHOLE list (every wing): lockoutWasReset compares it.
   local reported = 0
   for _, entry in ipairs(list) do
     if entry.killed == true then reported = reported + 1 end
@@ -262,6 +309,33 @@ function Run:markKilled(name)
   b.killed = true
   b.killedAt = self:elapsed()
   self:_checkFinished()
+  return true
+end
+
+-- setWing(key, sure, label): the wing of this run (docs/28). A probable wing (the door) can be
+-- corrected; a sure one (a boss) never changes: another wing's boss means another run, and the
+-- wow/ layer starts it. label = the name to show ("Scarlet Monastery: Library"). The bosses of
+-- other wings are dropped and the next lockout read refills this wing as a first list.
+-- Returns true if something changed.
+function Run:setWing(key, sure, label)
+  if self._isSecret(key) or type(key) ~= "string" or key == "" then return false end
+  if self.wing == key then
+    if sure and not self.wingSure then
+      self.wingSure = true
+      return true
+    end
+    return false
+  end
+  if self.wingSure then return false end
+  self.wing = key
+  self.wingSure = sure == true or nil
+  self.instanceName = self.instanceName or self.name
+  if type(label) == "string" and label ~= "" then self.name = label end
+  for _, b in ipairs(self.bosses) do
+    if not self:_classify(b) and not b.wing then b.wing = self:_entryWing(b.name, b.lockIndex, b.lockSize) end
+  end
+  self:_dropOtherWings()
+  self.listKnown = false
   return true
 end
 
@@ -469,7 +543,8 @@ local function copyBosses(src)
   local out = {}
   for i, b in ipairs(src or {}) do
     out[i] = { name = b.name, killed = b.killed, killedAt = b.killedAt, preKilled = b.preKilled,
-               order = b.order, rare = b.rare, kind = b.kind, seq = b.seq or i }
+               order = b.order, rare = b.rare, kind = b.kind, seq = b.seq or i, wing = b.wing,
+               lockIndex = b.lockIndex, lockSize = b.lockSize }
   end
   return out
 end

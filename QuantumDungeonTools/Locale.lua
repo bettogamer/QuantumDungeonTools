@@ -35,6 +35,12 @@ L.IT_STATS          = "Bosses %d/%s  |  %s  |  XP +%s"
 L.IT_NEW_RUN        = "new run started."
 L.IT_RUN_CLOSED     = "run closed (you are not in a dungeon)."
 L.IT_AUTO           = "auto show: %s"
+-- Wings that share one instance (docs/28): "<dungeon>: <wing>"
+L.IT_WING_NAME      = "%s: %s"
+L.IT_WINGS          = {
+  ScarletMonasteryGraveyard = "Graveyard", ScarletMonasteryLibrary = "Library",
+  ScarletMonasteryArmory = "Armory", ScarletMonasteryCathedral = "Cathedral",
+}
 
 -- Instance Tracker widget (plan M1 F2)
 L.IT_BOSSES         = "Bosses %s"
@@ -347,6 +353,10 @@ if locale == "esES" or locale == "esMX" then
   L.IT_NEW_RUN        = "nueva run iniciada."
   L.IT_RUN_CLOSED     = "run cerrada (no estás en una mazmorra)."
   L.IT_AUTO           = "mostrar automáticamente: %s"
+  L.IT_WINGS          = {
+    ScarletMonasteryGraveyard = "Cementerio", ScarletMonasteryLibrary = "Biblioteca",
+    ScarletMonasteryArmory = "Armería", ScarletMonasteryCathedral = "Catedral",
+  }
 
   L.IT_BOSSES         = "Jefes %s"
   L.IT_VS_PB          = "vs. récord %s"

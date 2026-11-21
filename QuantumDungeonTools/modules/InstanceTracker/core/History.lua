@@ -20,10 +20,14 @@ History.DASH = "\226\128\148"   -- U+2014, "no value" in a cell
 local function num(v) return type(v) == "number" and v == v end
 local function str(v) return type(v) == "string" and v ~= "" end
 
--- Dungeon key of a saved run: instanceID when known (locale-proof), else the name.
+-- Dungeon key of a saved run: instanceID when known (locale-proof), else the name. A wing is
+-- a dungeon of its own (docs/28): "189:ScarletMonasteryLibrary".
 function History.dungeonKey(t)
   if type(t) ~= "table" then return nil end
-  if t.instanceID ~= nil and t.instanceID ~= "" then return tostring(t.instanceID) end
+  if t.instanceID ~= nil and t.instanceID ~= "" then
+    if str(t.wing) then return tostring(t.instanceID) .. ":" .. t.wing end
+    return tostring(t.instanceID)
+  end
   if str(t.name) then return t.name end
   return nil
 end

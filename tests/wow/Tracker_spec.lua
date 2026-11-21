@@ -22,12 +22,31 @@ local function setup()
   _G.UnitFullName = function() return "Tester", "Realm" end
   _G.UnitExists = function() return false end
   _G.geterrorhandler = function() return function(e) error(e, 0) end end
+  -- Lockout (env.lock = { names }, env.killed = { [name] = true }) and outdoor position (env.pos).
+  _G.GetInstanceLockTimeRemaining = function()
+    if not env.lock then return nil end
+    local k = 0
+    for _, n in ipairs(env.lock) do if env.killed and env.killed[n] then k = k + 1 end end
+    return 0, false, #env.lock, k
+  end
+  _G.GetInstanceLockTimeRemainingEncounter = function(i)
+    local n = env.lock and env.lock[i]
+    return n, nil, n and env.killed and env.killed[n] or false
+  end
+  _G.C_Map = {
+    GetBestMapForUnit = function() return env.pos and env.pos.map end,
+    GetPlayerMapPosition = function()
+      local p = env.pos
+      return p and { GetXY = function() return p.x, p.y end }
+    end,
+  }
 
   local ns = wow.newNS()
   ns.issecretvalue = function() return false end
   for _, f in ipairs({ "QuantumDungeonTools/core/Format.lua", IT .. "core/Run.lua", IT .. "core/Records.lua",
     IT .. "core/History.lua", IT .. "core/Hourly.lua", IT .. "core/ChatParse.lua", IT .. "core/Guid.lua",
-    IT .. "core/DungeonData.lua", IT .. "core/Dungeons.lua", IT .. "core/Detail.lua", IT .. "wow/Tracker.lua" }) do
+    IT .. "core/DungeonData.lua", IT .. "core/Dungeons.lua", IT .. "core/Wings.lua", IT .. "core/Detail.lua",
+    IT .. "wow/Tracker.lua" }) do
     wow.loadModule(f, ADDON, ns)
   end
   ns.db = { instanceTracker = { history = {}, records = {}, trash = {}, hourly = {}, unstableCopy = {} } }
@@ -163,5 +182,99 @@ describe("Tracker: copia por castGUID (wow/)", function()
     env.clock = env.clock + 100
     env.frame:_fire("PARTY_KILL")
     assert_true(not env.T.run:isWaiting())
+  end)
+end)
+
+-- Scarlet Monastery (docs/28): one run per wing. Owner run 2026-11-20: Graveyard then Library in
+-- one copy, the lockout listed the 7 bosses of the 4 wings and the run never finished.
+local SCARLET = { "Interrogator Vishas", "Houndmaster Loksey", "Herod", "High Inquisitor Fairbanks",
+  "Bloodmage Thalnos", "Arcanist Doan", "High Inquisitor Whitemane" }
+
+local function scarlet()
+  local env = setup()
+  env.lock = SCARLET
+  env.ns.L = { IT_WING_NAME = "%s: %s", IT_WINGS = { ScarletMonasteryLibrary = "Library",
+    ScarletMonasteryArmory = "Armory", ScarletMonasteryGraveyard = "Graveyard" } }
+  function env.at(x, y) env.pos = { map = 1420, x = x, y = y }; env.T:SampleOutdoor() end
+  function env.kill(id, name)
+    env.frame:_fire("ENCOUNTER_END", id, name, 1, 5, 1)
+    wow.drainTimers()
+  end
+  return env
+end
+
+local function bossNames(run)
+  local out = {}
+  for _, b in ipairs(run.bosses) do out[#out + 1] = b.name end
+  return table.concat(out, ",")
+end
+
+describe("Tracker: alas de Scarlet Monastery (wow/)", function()
+  it("la puerta de la Library da el ala; sus 2 jefes cierran la run", function()
+    local env = scarlet()
+    env.at(0.8535, 0.3239)
+    env.enter(189, "Scarlet Monastery")
+    local run = env.T.run
+    assert_eq(run.wing, "ScarletMonasteryLibrary")
+    assert_eq(run.name, "Scarlet Monastery: Library")
+    assert_eq(bossNames(run), "Houndmaster Loksey,Arcanist Doan")
+    env.kill(446, "Houndmaster Loksey")
+    assert_eq(run.wingSure, true)
+    env.kill(447, "Arcanist Doan")
+    assert_true(run:isFinished(), "Library terminada con 2/2")
+    assert_eq(env.ns.db.instanceTracker.history[1].wing, "ScarletMonasteryLibrary")
+  end)
+
+  it("otra puerta sin aprender: run nueva; Herod fija el Armory, aprende la puerta y la termina", function()
+    local env = scarlet()
+    env.at(0.8535, 0.3239)
+    env.enter(189, "Scarlet Monastery")
+    env.kill(446, "Houndmaster Loksey")
+    local lib = env.T.run
+    env.leave()
+    env.clock = env.clock + 60
+    env.at(0.8580, 0.3150)
+    env.enter(189, "Scarlet Monastery")
+    local run = env.T.run
+    assert_true(run ~= lib, "otra puerta = otra run")
+    assert_eq(run.wing, nil, "puerta desconocida: ala pendiente")
+    assert_false(run:isFinished())
+    env.kill(448, "Herod")
+    assert_eq(run.wing, "ScarletMonasteryArmory")
+    assert_true(run:isFinished(), "Armory: 1/1")
+    local door = env.ns.db.instanceTracker.doors[189].ScarletMonasteryArmory
+    assert_eq(door.x, 0.8580)
+    -- Next time that door says Armory before any boss.
+    env.leave()
+    env.clock = env.clock + 3600
+    env.at(0.8581, 0.3151)
+    env.enter(189, "Scarlet Monastery")
+    assert_eq(env.T.run.wing, "ScarletMonasteryArmory")
+  end)
+
+  it("misma estancia: un jefe de otra ala abre su propia run sin contar otra entrada", function()
+    local env = scarlet()
+    env.enter(189, "Scarlet Monastery")   -- no outdoor sample: wing unknown
+    assert_eq(env.T.run:total(), 7)
+    env.kill(444, "Interrogator Vishas")
+    local gy = env.T.run
+    assert_eq(gy.wing, "ScarletMonasteryGraveyard")
+    assert_eq(bossNames(gy), "Interrogator Vishas,Bloodmage Thalnos")
+    env.kill(446, "Houndmaster Loksey")
+    local lib = env.T.run
+    assert_true(lib ~= gy)
+    assert_eq(lib.wing, "ScarletMonasteryLibrary")
+    assert_eq(env.ns.db.instanceTracker.history[1].wing, "ScarletMonasteryGraveyard", "la del cementerio al historial")
+    assert_eq(env.hourCount(), 1)
+  end)
+
+  it("el mensaje de reset usa el nombre de la instancia, no el del ala", function()
+    local env = scarlet()
+    _G.INSTANCE_RESET_SUCCESS = "%s has been reset."
+    env.at(0.8535, 0.3239)
+    env.enter(189, "Scarlet Monastery")
+    env.leave()
+    env.frame:_fire("CHAT_MSG_SYSTEM", "Scarlet Monastery has been reset.")
+    assert_eq(env.T.run, nil)
   end)
 end)

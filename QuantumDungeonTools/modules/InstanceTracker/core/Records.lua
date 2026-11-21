@@ -13,13 +13,22 @@ ns.InstanceRecords = Records
 
 local function num(v) return type(v) == "number" and v == v end
 
--- "2999|Normal": instanceID when known (locale-proof), else the dungeon name.
+-- "2999|Normal": instanceID when known (locale-proof), else the dungeon name. A wing of a
+-- dungeon with wings is a dungeon of its own (docs/28): "189:ScarletMonasteryLibrary|Normal".
 function Records.key(run)
   if not run then return nil end
   local id = run.instanceID
   if id == nil or id == "" then id = run.name end
   if id == nil then return nil end
+  if type(run.wing) == "string" and run.wing ~= "" then id = tostring(id) .. ":" .. run.wing end
   return tostring(id) .. "|" .. tostring(run.difficulty or "")
+end
+
+-- Key of the learned trash total: the instanceID, or "189:<wing>" for a wing.
+function Records.trashKey(run)
+  if type(run) ~= "table" or not num(run.instanceID) then return nil end
+  if type(run.wing) == "string" and run.wing ~= "" then return run.instanceID .. ":" .. run.wing end
+  return run.instanceID
 end
 
 local function copy(rec)
@@ -80,8 +89,8 @@ end
 -- difficulty. store = db.instanceTracker.trash.
 function Records.learnTrash(store, run)
   if type(store) ~= "table" or not Records.eligible(run) then return false end
-  local id, n = run.instanceID, run.trash
-  if not num(id) or not num(n) or n <= 0 then return false end
+  local id, n = Records.trashKey(run), run.trash
+  if id == nil or not num(n) or n <= 0 then return false end
   local old = store[id]
   if num(old) and old >= n then return false end
   store[id] = n

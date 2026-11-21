@@ -4,6 +4,15 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 
 ## [Unreleased]
 
+### Corregido
+
+- **Scarlet Monastery: la run no terminaba nunca.** Las cuatro alas comparten instancia y
+  bloqueo, así que el tracker esperaba los 7 jefes del Monasterio y en cada ala solo hay 1 o 2.
+  Ahora cada ala es su propia run («Scarlet Monastery: Library»), con su récord y su historial:
+  el ala sale de la puerta por la que entras (la posición fuera de la mazmorra) y la confirma el
+  primer jefe. Si un jefe es de otra ala, se cierra la run anterior y empieza la del ala nueva.
+  Las puertas que aún no conoce las aprende sola la primera vez que un jefe confirma el ala.
+
 ## [0.1.0-beta.4] - 2026-11-20
 
 ### Cambiado

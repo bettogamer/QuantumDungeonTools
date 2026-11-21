@@ -6,7 +6,8 @@
 -- (the UI). Facts this relies on (measured in WoW Forever, docs/00-contexto-sesion-origen.md):
 --   * GetInstanceLockTimeRemaining() -> _, _, total, killed   (works in Normal too)
 --   * GetInstanceLockTimeRemainingEncounter(i) -> name, texture, isKilled
---   * There is NO player position inside instances: this module never asks for it.
+--   * There is NO player position inside instances: this module never asks for it there. It
+--     samples it OUTSIDE (open world, public) to know the door of a wing (docs/28).
 --   * The castGUID of the player's own spells (UNIT_SPELLCAST_SENT) is public inside
 --     instances and carries the zoneUID of the COPY ("Cast-3-server-instanceID-zoneUID-...");
 --     the GUIDs of target/mouseover/nameplates are secret there. It tells the leader's copy
@@ -19,6 +20,8 @@ local Records = ns.InstanceRecords
 local ChatParse = ns.InstanceChatParse
 local Guid = ns.InstanceGuid
 local Hourly = ns.InstanceHourly
+local Wings = ns.InstanceWings
+local Dungeons = ns.InstanceDungeons
 local issecretvalue = ns.issecretvalue
 
 -- copyPending: we re-entered the instance of an existing run and do not know yet whether it
@@ -48,11 +51,13 @@ local deps = {
   isSecret = issecretvalue,
   -- Route order and rare flag from the dungeon table; `learned` (name -> encounterID, from
   -- ENCOUNTER_END) covers other locales and names the table gets wrong.
-  resolve = function(instanceID, name)
+  resolve = function(instanceID, name, index, size)
     local learned = ns.db and ns.db.instanceTracker and ns.db.instanceTracker.learned
-    return ns.InstanceDungeons.find(instanceID, name, learned)
+    return ns.InstanceDungeons.find(instanceID, name, learned, index, size)
   end,
+  hasWings = function(instanceID) return ns.InstanceDungeons.hasWings(instanceID) end,
 }
+local OUTDOOR_TICK = 0.5   -- seconds between outdoor position samples (FDJ samples every 0.3)
 
 ------------------------------------------------------------------------------
 -- Safe readers (secret guard first, then pcall'd probe)
@@ -106,7 +111,7 @@ local function readBosses()
     name = ok2 and safeStr(name) or nil
     if name then
       if issecretvalue(killed) then killed = false end
-      list[#list + 1] = { name = name, killed = killed == true }
+      list[#list + 1] = { name = name, killed = killed == true, index = i, size = total }
     end
   end
   if #list == 0 then return nil end
@@ -263,11 +268,14 @@ local function inCombat()
   return ok and not issecretvalue(v) and v == true
 end
 
-function T:StartRun(inst, copy)
+-- wing / sure / entryPos: dungeons with wings (docs/28), set before the first lockout read.
+function T:StartRun(inst, copy, wing, sure, entryPos)
   self:_close()
   self.run = newRun(inst)
   self.copyPending = false
   if copy then self.run:observeCopy(copy) end
+  self.run.entryPos = entryPos
+  if wing then self:_setWing(self.run, wing, sure) end
   if inCombat() then self.run:startClock() end
   self:SampleGroup()
   self:Refresh()
@@ -320,6 +328,73 @@ function T:HourSnapshot()
   return Hourly.snapshot(db().hourly, time())
 end
 
+------------------------------------------------------------------------------
+-- Wings (docs/28): one run per wing of Scarlet Monastery
+------------------------------------------------------------------------------
+
+-- The last position OUTSIDE: { map, x, y, at }. Public in the open world; never read inside.
+function T:SampleOutdoor()
+  if self.inInstance or not C_Map or not C_Map.GetBestMapForUnit then return end
+  local ok, map = pcall(C_Map.GetBestMapForUnit, "player")
+  map = ok and scrubNum(map) or nil
+  if not map then return end
+  local ok2, pos = pcall(C_Map.GetPlayerMapPosition, map, "player")
+  if not ok2 or issecretvalue(pos) or type(pos) ~= "table" then return end
+  local ok3, x, y = pcall(pos.GetXY, pos)
+  x, y = ok3 and scrubNum(x) or nil, ok3 and scrubNum(y) or nil
+  if not x or not y or (x == 0 and y == 0) then return end
+  self.outdoor = { map = map, x = x, y = y, at = time() }
+end
+
+local function wingLabel(run, wing)
+  local names = ns.L and ns.L.IT_WINGS
+  local label = type(names) == "table" and names[wing]
+  local fmt = ns.L and ns.L.IT_WING_NAME or "%s: %s"
+  if not label then return nil end
+  return fmt:format(run.instanceName or run.name or "?", label)
+end
+
+-- Sets the wing of a run (and re-reads its record: it is keyed by wing). Learns the door of the
+-- entry the first time a boss confirms the wing.
+function T:_setWing(run, wing, sure)
+  local was = run.wingSure
+  if not run:setWing(wing, sure, wingLabel(run, wing)) then return false end
+  run.pb = Records.get(db().records, run)
+  if run.wingSure and not was and run.entryPos then
+    local d = db()
+    d.doors = type(d.doors) == "table" and d.doors or {}
+    Wings.learn(d.doors, run.instanceID, run.wing, run.entryPos)
+  end
+  return true
+end
+
+-- A boss of a dungeon with wings was pulled or died: its wing is sure. Another wing than the
+-- run's sure one = another run (same copy, same stay: not a new entry of the hour).
+function T:_wingFromBoss(encounterID, name)
+  local run = self.run
+  if not run or not self.inInstance or not run:hasWings() then return end
+  local id = scrubNum(encounterID)
+  local info = id and Dungeons.forEncounter(id)
+  if not info then info = Dungeons.find(run.instanceID, safeStr(name), db().learned) end
+  local wing = info and info.dungeon
+  if not wing or (wing == run.wing and run.wingSure) then return end
+  if run.wingSure then
+    local inst = { instanceID = run.instanceID, name = run.instanceName or run.name, difficulty = run.difficulty }
+    self:StartRun(inst, run.copy, wing, true, nil)
+  elseif self:_setWing(run, wing, true) then
+    self:Refresh()
+  end
+end
+
+-- Entering a dungeon with wings through a door: (wing | nil, sample | nil).
+function T:_door(instanceID)
+  local sample = Wings.fresh(self.outdoor, time())
+  self.outdoor = nil   -- one sample, one entry
+  if not sample then return nil, nil end
+  local pos = { map = sample.map, x = sample.x, y = sample.y }
+  return Wings.door(instanceID, pos, db().doors), pos
+end
+
 -- fromLoading: called on PLAYER_ENTERING_WORLD (a loading screen). Only then can we be in
 -- another instance or copy, so only then a run starts or an entry counts; ZONE_CHANGED_NEW_AREA
 -- inside an instance just pauses/resumes (a sub-zone that changes what GetInstanceInfo says
@@ -332,15 +407,27 @@ function T:CheckZone(fromLoading, sameCopy)
   local run = self.run
   if inst then
     local trustCopy = not unstableCopy(inst.instanceID)
-    if not run or not run:canResume(inst, RESUME_WINDOW, RESUME_WINDOW_FINISHED) then
+    local door, entryPos
+    if fromLoading and not sameCopy and Dungeons.hasWings(inst.instanceID) then
+      door, entryPos = self:_door(inst.instanceID)
+    end
+    local canResume = run and run:canResume(inst, RESUME_WINDOW, RESUME_WINDOW_FINISHED)
+    if canResume and run.wing and door and door ~= run.wing and run.wingSure then
+      canResume = false   -- the door of another wing: another run (docs/28)
+    elseif canResume and run.wing and not door and entryPos and run.entryPos
+      and not Wings.near(entryPos, run.entryPos) then
+      canResume = false   -- a door not learned yet, but not the one this run came through
+    end
+    if not canResume then
       if fromLoading then
-        self:StartRun(inst)
+        self:StartRun(inst, nil, door, false, entryPos)
         self:_noteEntry(inst)
         self.copyCheck = trustCopy
         self.copyRebase = false
       end
     else
       fillDifficulty(run)
+      if door and not run.wingSure then self:_setWing(run, door, false) end
       -- Same dungeon again: resume the clock; same copy or not is confirmed by the first
       -- cast (_onCast), which starts a new run if it is another copy.
       run:resume()
@@ -464,7 +551,8 @@ function T:PLAYER_LOGOUT()
   if run and run:pause() then db().current = run:toTable() end
 end
 
-local function bossDied(name)
+local function bossDied(name, encounterID)
+  T:_wingFromBoss(encounterID, name)   -- first: another wing's boss starts its own run
   T:_startClock()
   local run = T.run
   local changed = run and T.inInstance and run:noteBossDeath()   -- before markKilled: the last boss ends the run
@@ -492,7 +580,13 @@ end
 function T:ENCOUNTER_END(encounterID, encounterName, _, _, success)
   if issecretvalue(success) or success ~= 1 then return end
   learn(encounterID, encounterName)
-  bossDied(encounterName)
+  bossDied(encounterName, encounterID)
+end
+
+-- ENCOUNTER_START: encounterID, encounterName -- the pull already says the wing (docs/28).
+function T:ENCOUNTER_START(encounterID, encounterName)
+  learn(encounterID, encounterName)
+  self:_wingFromBoss(encounterID, encounterName)
 end
 
 -- BOSS_KILL: encounterID, encounterName (may not exist in every client: registered with pcall)
@@ -505,7 +599,7 @@ function T:CHAT_MSG_SYSTEM(text)
   local run = self.run
   if not run then return end
   local name = Run.resetName(INSTANCE_RESET_SUCCESS, text, issecretvalue)
-  if name and name == run.name then
+  if name and name == (run.instanceName or run.name) then
     self:_close()
     self.copyPending = false
     self:_notify("data")
@@ -573,7 +667,7 @@ function T:QUEST_TURNED_IN() C_Timer.After(1, function() T:SampleXP() end) end
 
 local EVENTS = {
   "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "UPDATE_INSTANCE_INFO",
-  "ENCOUNTER_END", "BOSS_KILL", "PLAYER_XP_UPDATE", "CHAT_MSG_COMBAT_XP_GAIN",
+  "ENCOUNTER_START", "ENCOUNTER_END", "BOSS_KILL", "PLAYER_XP_UPDATE", "CHAT_MSG_COMBAT_XP_GAIN",
   "PLAYER_LEVEL_UP", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED", "QUEST_TURNED_IN", "UNIT_SPELLCAST_SENT",
   "CHAT_MSG_SYSTEM", "PLAYER_LOGOUT", "PLAYER_DEAD",
   "CHAT_MSG_MONEY", "CHAT_MSG_COMBAT_FACTION_CHANGE", "GROUP_ROSTER_UPDATE", "PARTY_KILL",
@@ -595,4 +689,10 @@ function T:Init()
     local ok, err = pcall(handler, T, ...)
     if not ok then geterrorhandler()(err) end
   end)
+  if C_Timer and C_Timer.NewTicker and not self.outdoorTicker then
+    self.outdoorTicker = C_Timer.NewTicker(OUTDOOR_TICK, function()
+      local ok, err = pcall(T.SampleOutdoor, T)
+      if not ok then geterrorhandler()(err) end
+    end)
+  end
 end

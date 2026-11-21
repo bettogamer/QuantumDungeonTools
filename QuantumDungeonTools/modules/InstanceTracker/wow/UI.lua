@@ -265,7 +265,7 @@ local function detailSource()
   if not run then return nil end
   return run, {
     xp = T:XPSnapshot(), history = T:History(), record = Records.get(db().records, run),
-    group = T:GroupKey(), instances = T:HourSnapshot(), trashTotal = db().trash[run.instanceID],
+    group = T:GroupKey(), instances = T:HourSnapshot(), trashTotal = db().trash[Records.trashKey(run) or 0],
   }
 end
 
