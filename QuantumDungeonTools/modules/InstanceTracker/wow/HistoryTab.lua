@@ -186,6 +186,10 @@ local function layoutBar()
   P.hourNum:SetShown(inBar)
   P.footHour:SetShown(not inBar)
   P.footHourNum:SetShown(not inBar)
+  -- The left text ends before whatever is next to it: it truncates, never overlaps (docs/29 §1.4).
+  P.footLeft:ClearAllPoints()
+  P.footLeft:SetPoint("LEFT", P.foot, "LEFT", S.histPadX, 0)
+  P.footLeft:SetPoint("RIGHT", inBar and P.footKept or P.footHour, "LEFT", -12, 0)
 end
 
 local function signature(list)
@@ -302,17 +306,22 @@ function Tab:Build(pane, blocks)
   rule = B.hline(foot)
   rule:SetPoint("TOPLEFT")
   rule:SetPoint("TOPRIGHT")
-  P.footLeft = B.text(foot, FONT.winRowSub, C.muted)
-  P.footLeft:SetPoint("LEFT", foot, "LEFT", S.histPadX, 0)
+  P.foot = foot
   local kept = B.text(foot, FONT.winRowSub, C.muted, "RIGHT")
   kept:SetPoint("RIGHT", foot, "RIGHT", -S.histPadX, 0)
   kept:SetText(L.IT_H_KEPT:format(History.MAX))
-  -- The hour count when the bar has no room for it (layoutBar), centered between both texts.
-  P.footHour = B.text(foot, FONT.winRowSub, C.muted)
-  P.footHour:SetPoint("RIGHT", foot, "CENTER", -2, 0)
-  P.footHour:SetText(L.IT_H_HOUR)
+  P.footKept = kept
+  -- The hour count when the bar has no room for it (layoutBar): chained left of `kept`, not
+  -- pinned to the center (it overlapped the left text in a 770 px window, docs/29 §1.4).
   P.footHourNum = B.text(foot, FONT.histHead, C.gold)
-  P.footHourNum:SetPoint("LEFT", foot, "CENTER", 2, 0)
+  P.footHourNum:SetPoint("RIGHT", kept, "LEFT", -12, 0)
+  P.footHour = B.text(foot, FONT.winRowSub, C.muted)
+  P.footHour:SetPoint("RIGHT", P.footHourNum, "LEFT", -4, 0)
+  P.footHour:SetText(L.IT_H_HOUR)
+  P.footLeft = B.text(foot, FONT.winRowSub, C.muted)
+  P.footLeft:SetWordWrap(false)
+  P.footLeft:SetPoint("LEFT", foot, "LEFT", S.histPadX, 0)
+  P.footLeft:SetPoint("RIGHT", kept, "LEFT", -12, 0)
   P.footHour:Hide()
   P.footHourNum:Hide()
 

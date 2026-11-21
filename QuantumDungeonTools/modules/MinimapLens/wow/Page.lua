@@ -20,7 +20,8 @@ ns.MinimapLensPage = Page
 
 local RAIL = 8              -- Craft.Scroll's rail (see the Instance Tracker page)
 local DOT_MASK = [[Interface\CharacterFrame\TempPortraitAlphaMask]]
-local SLIDER_W, VALUE_W = 150, 42   -- artboard
+local SLIDER_W, VALUE_W = 150, 42   -- artboard (the widest; layout() shrinks them to the cell)
+local CONTROL_MIN, TEXT_MIN = 96, 110   -- a cell never gives its label less than TEXT_MIN (docs/29 §1.2)
 
 local Style, C, FONT, S
 local kit, Craft, B, Weave
@@ -294,27 +295,54 @@ local function buildFold(parent, anchor, onHeight)
   P.summary = B.text(head, FONT.winRowSub, C.muted)
   P.summary:SetPoint("LEFT", title, "RIGHT", S.pageIconGap, 0)
 
-  local rows = math.ceil(#CELLS / 2)
   local body = CreateFrame("Frame", nil, f)
   body:SetPoint("TOPLEFT", head, "BOTTOMLEFT")
   body:SetPoint("TOPRIGHT", head, "BOTTOMRIGHT")
   local top = B.hline(body, C.hairlineSoft)
   top:SetPoint("TOPLEFT")
   top:SetPoint("TOPRIGHT")
-  local bodyH = 1 + rows * S.pageRowH + S.pageFootH
+  local function heightFor(cols) return 1 + math.ceil(#CELLS / cols) * S.pageRowH + S.pageFootH end
+  local bodyH = heightFor(2)
   body:SetHeight(bodyH)
+  local lastP   -- fold progress last painted (layout() may change bodyH while it is open)
 
   local list = {}
   for i, spec in ipairs(CELLS) do list[i] = buildCell(body, spec[1], spec[2]) end
+  -- Room for everything but the label and the control: pads, dot, gaps.
+  local fixed = S.pagePadX * 2 + S.pageDot + S.pageIconGap * 2
+  -- Sliders and selects shrink to the cell (the artboard widths fit only the 980 px window).
+  local function fitControls(cellW)
+    for _, e in pairs(cells) do
+      if e.kind ~= "switch" then
+        local extra = e.kind == "slider" and (VALUE_W + S.pageIconGap) or 0
+        local w = math.max(CONTROL_MIN, math.min(SLIDER_W, cellW - fixed - extra - TEXT_MIN))
+        e.control:GetFrame():SetWidth(w)
+        if e.kind == "slider" then e.control:SetValue(e.control:GetValue()) end   -- repaints the fill
+      end
+    end
+  end
   local function layout()
-    local w = math.floor(body:GetWidth() / 2)
-    if w <= 0 then return end
+    local bw = body:GetWidth()
+    if bw <= 0 then return end
+    -- Two columns only if a half still fits the smallest slider AND a readable label.
+    local cols = (bw / 2 >= fixed + VALUE_W + S.pageIconGap + CONTROL_MIN + TEXT_MIN) and 2 or 1
+    local w = math.floor(bw / cols)
     for i, cell in ipairs(list) do
-      local col, line = (i - 1) % 2, math.floor((i - 1) / 2)
+      local col, line = (i - 1) % cols, math.floor((i - 1) / cols)
       cell:ClearAllPoints()
       cell:SetPoint("TOPLEFT", body, "TOPLEFT", col * w, -(1 + line * S.pageRowH))
-      cell:SetWidth(col == 0 and w or body:GetWidth() - w)
-      cell.vrule:SetShown(col == 0)
+      cell:SetWidth(col == cols - 1 and bw - col * w or w)
+      cell.vrule:SetShown(col < cols - 1)
+    end
+    fitControls(w)
+    local h = heightFor(cols)
+    if h ~= bodyH then
+      bodyH = h
+      body:SetHeight(bodyH)
+      if lastP then
+        f:SetHeight(S.pageFoldH + lastP * bodyH)
+        onHeight()
+      end
     end
   end
   body:SetScript("OnSizeChanged", layout)
@@ -349,6 +377,7 @@ local function buildFold(parent, anchor, onHeight)
   P.foldFx = Weave.effect(function()
     local p = prog()
     if type(p) ~= "number" then return end
+    lastP = p
     f:SetHeight(S.pageFoldH + p * bodyH)
     body:SetAlpha(p)
     body:SetShown(p > 0)

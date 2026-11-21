@@ -161,3 +161,26 @@ describe("InstanceHistory", function()
     assert_eq(History.recordCount(nil), 0)
   end)
 end)
+
+-- docs/29: in a 770 px window the date lost its time ("13 nov 21..." x3) and the order looked
+-- shuffled (the history is in archive order; an unfinished run is archived when it is closed).
+describe("History: fecha legible y orden por fecha mostrada", function()
+  it("la columna de fecha nunca baja de su mínimo y el resto se reparte", function()
+    local cols = History.columns(505, 8, 4)
+    assert_true(cols[1].w >= 78, "fecha >= 78 px")
+    local last = cols[#cols]
+    assert_true(last.x + last.w <= 505 - 4 + 1, "no se sale del ancho")
+  end)
+
+  it("ordena por la fecha que se muestra, la más nueva primero", function()
+    local list = {
+      { name = "a", endedAt = 100 },           -- archived first (closed late), but older
+      { name = "b", finishedAt = 300 },
+      { name = "c", startedAt = 200 },
+    }
+    local out = History.filter(list, {})
+    assert_eq(out[1].name, "b")
+    assert_eq(out[2].name, "c")
+    assert_eq(out[3].name, "a")
+  end)
+end)

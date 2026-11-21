@@ -68,19 +68,36 @@ function History.options(list)
   return out
 end
 
+-- The date a row shows (and sorts by): when it finished, was left, or started.
+function History.when(t)
+  if type(t) ~= "table" then return nil end
+  for _, k in ipairs({ "finishedAt", "endedAt", "startedAt" }) do
+    if num(t[k]) then return t[k] end
+  end
+end
+
 -- f = { dungeon = key | nil, difficulty = string | nil, char = string | nil }; nil = all.
--- Keeps the history order (newest first).
+-- Newest first BY THE DATE SHOWN: the history is in archive order, and an unfinished run is
+-- archived when it is closed, maybe hours later (the dates looked shuffled, docs/29 §c).
+-- Runs without a date keep their place relative to each other.
 function History.filter(list, f)
   f = f or {}
-  local out = {}
+  local out, pos = {}, {}
   for _, t in ipairs(type(list) == "table" and list or {}) do
     if type(t) == "table"
       and (f.dungeon == nil or History.dungeonKey(t) == f.dungeon)
       and (f.difficulty == nil or t.difficulty == f.difficulty)
       and (f.char == nil or t.char == f.char) then
       out[#out + 1] = t
+      pos[t] = #out
     end
   end
+  table.sort(out, function(a, b)
+    local wa, wb = History.when(a), History.when(b)
+    if wa and wb and wa ~= wb then return wa > wb end
+    if (wa ~= nil) ~= (wb ~= nil) then return wa ~= nil end
+    return pos[a] < pos[b]
+  end)
   return out
 end
 
@@ -180,9 +197,10 @@ end
 ------------------------------------------------------------------------------
 -- Table layout and cells (the wow/ tab paints exactly this)
 ------------------------------------------------------------------------------
--- The 9 columns of the artboard grid (CSS fr weights).
+-- The 9 columns of the artboard grid (CSS fr weights). `min` = pixels the column never goes
+-- under: the date keeps its time, the only thing that tells the runs of one day apart (docs/29).
 History.COLUMNS = {
-  { key = "date", fr = 1.1 }, { key = "char", fr = 0.9 }, { key = "time", fr = 0.7 },
+  { key = "date", fr = 1.1, min = 78 }, { key = "char", fr = 0.9 }, { key = "time", fr = 0.7 },
   { key = "delta", fr = 0.8 }, { key = "deaths", fr = 0.6 }, { key = "xp", fr = 0.9 },
   { key = "gold", fr = 0.9 }, { key = "rep", fr = 0.6 }, { key = "group", fr = 1.5 },
 }
@@ -193,13 +211,23 @@ function History.columns(width, gap, pad)
   local cols = History.COLUMNS
   gap, pad = gap or 0, pad or 0
   local free = math.max(0, (width or 0) - 2 * pad - (#cols - 1) * gap)
-  local sum = 0
-  for _, c in ipairs(cols) do sum = sum + c.fr end
+  -- A column whose share is under its `min` takes the min; the rest share what is left by fr.
+  local fixed, pool, rest = {}, free, 0
+  for _, c in ipairs(cols) do rest = rest + c.fr end
+  local changed = true
+  while changed do
+    changed = false
+    for i, c in ipairs(cols) do
+      if not fixed[i] and c.min and rest > 0 and pool * c.fr / rest < c.min and c.min <= pool then
+        fixed[i], pool, rest, changed = c.min, pool - c.min, rest - c.fr, true
+      end
+    end
+  end
   local out, x = {}, pad
   for i, c in ipairs(cols) do
-    local w = math.floor(free * c.fr / sum)
-    out[i] = { x = math.floor(x + 0.5), w = w }
-    x = x + free * c.fr / sum + gap
+    local exact = fixed[i] or (rest > 0 and pool * c.fr / rest or 0)
+    out[i] = { x = math.floor(x + 0.5), w = math.floor(exact) }
+    x = x + exact + gap
   end
   return out
 end
