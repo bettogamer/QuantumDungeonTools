@@ -97,3 +97,15 @@ Qué se guarda hoy: **solo nombres**. `Tracker.lua:161-174` (`GroupKey`) recorre
 - «Comenzamos con todo»: arreglos de implementación (§1) directos al código; rediseño del
   historial (§2: mazmorra, separadores de día, grupo «+4»/tooltip, filtro de incompletas, color de
   clase; roles tras medir in-game) primero en el lienzo, código tras su OK.
+
+## Estado (2026-11-21, commit e1ae669)
+
+Hecho (código directo): §1.1 Home OPEN, §1.2 rejilla de la lente (controles que se encogen +
+una columna), §1.3 subtítulo a 2 líneas, §1.4 pie encadenado, §1.5(a) fecha con mínimo 78 px y
+orden por fecha mostrada (`History.when`/`History.filter`). Sin probar in-game.
+
+Siguiente (lienzo primero, código tras OK; memoria feedback-diseno-antes-que-codigo):
+artboard «Historial» de la página «Ventana principal» → columna/2.ª línea de mazmorra (con ala),
+separadores de día (Hoy/Ayer/fecha) con solo la hora en la fila, grupo «+4»/«Solo» con tooltip
+(nombres en color de clase), interruptor «ver incompletas» (apagado por defecto), cabeceras
+cortas/menos columnas. Roles: medir in-game (`UnitGroupRolesAssigned` en party de Forever) antes.
