@@ -86,6 +86,9 @@ files = {
             "GetMoneyString", "GetCoinTextureString",
             "GetInstanceInfo", "INSTANCE_RESET_SUCCESS", "GetInstanceLockTimeRemaining", "GetInstanceLockTimeRemainingEncounter",
             "RequestRaidInfo", "UnitXP", "UnitXPMax", "UnitLevel",
+            -- History tooltip (Tracker:GroupMembers, HistoryTab.lua; docs/29)
+            "UnitClass", "UnitRace", "UnitSex", "UnitGroupRolesAssigned", "C_Texture", "RAID_CLASS_COLORS",
+            "LOCALIZED_CLASS_NAMES_MALE", "LOCALIZED_CLASS_NAMES_FEMALE",
             -- F1 probes (CheckF1.lua, v0.1.1)
             "UnitGUID", "UnitExists", "UnitName", "UnitFullName", "UnitAffectingCombat", "GetBuildInfo",
             "GetNumSavedInstances", "GetSavedInstanceInfo", "print", "QuantumDungeonToolsDB",

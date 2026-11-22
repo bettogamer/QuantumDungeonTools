@@ -296,20 +296,36 @@ L.IT_H_CHAR        = "Character"
 L.IT_H_ALL_F       = "All"
 L.IT_H_ALL_M       = "All"
 L.IT_H_HOUR        = "Instances last hour"
-L.IT_H_COLS        = { date = "Date", char = "Character", time = "Time", delta = "vs. record", deaths = "Deaths",
-                       xp = "XP", gold = "Gold", rep = "Rep.", group = "Group" }
+L.IT_H_COLS        = { hour = "Time", dungeon = "Dungeon", time = "Duration", delta = "vs. record",
+                       group = "Group", char = "Character" }
 L.IT_H_RECORD      = "record"
 L.IT_H_UNFINISHED  = "unfinished"
-L.IT_H_RUN1        = "1 run"
-L.IT_H_RUNS        = "%d runs"
-L.IT_H_MEAN        = "mean %s"
 L.IT_H_BEST        = "record %s"
-L.IT_H_KEPT        = "The last %d of the account are kept"
+L.IT_H_SOLO        = "Solo"
+L.IT_H_PARTY       = "+%d"
+L.IT_H_SHOW_OPEN   = "Show unfinished"
+L.IT_H_DONE1       = "1 completed run"
+L.IT_H_DONE        = "%d completed runs"
+L.IT_H_HIDDEN1     = "1 unfinished hidden"
+L.IT_H_HIDDEN      = "%d unfinished hidden"
+L.IT_H_OPEN1       = "1 unfinished"
+L.IT_H_OPEN        = "%d unfinished"
+L.IT_H_HINT        = "Hover a run to see the detail · the last %d are kept"
+L.IT_H_T_GROUP     = "GROUP"
+L.IT_H_T_RESULT    = "RESULT"
+L.IT_H_T_BOSSES    = "BOSSES"
+L.IT_H_T_XP        = "XP"
+L.IT_H_T_GOLD      = "Gold"
+L.IT_H_T_LEVEL     = "level %d"
+L.IT_H_T_LEVELS1   = "+1 level"
+L.IT_H_T_LEVELS    = "+%d levels"
+L.IT_H_T_YOU       = "you"
 L.IT_H_EMPTY       = "No runs yet: one is saved when you finish a dungeon or leave it with a boss down."
 L.IT_H_NO_MATCH    = "No run matches these filters."
 L.IT_H_TODAY       = "Today"
 L.IT_H_YESTERDAY   = "Yesterday"
 L.IT_H_MONTHS      = { "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec" }
+L.IT_H_DAYS        = { "sun", "mon", "tue", "wed", "thu", "fri", "sat" }   -- os.date wday order
 L.IT_SET = {   -- { label, hint } per Settings.WIDGET key
   autoShow    = { "Show when entering a dungeon", "Hides on its own outside" },
   compact     = { "Compact mode", "One line; the list shows on hover" },
@@ -601,20 +617,36 @@ if locale == "esES" or locale == "esMX" then
   L.IT_H_ALL_F       = "Todas"
   L.IT_H_ALL_M       = "Todos"
   L.IT_H_HOUR        = "Instancias última hora"
-  L.IT_H_COLS        = { date = "Fecha", char = "Personaje", time = "Tiempo", delta = "vs. récord", deaths = "Muertes",
-                         xp = "XP", gold = "Oro", rep = "Rep.", group = "Grupo" }
+  L.IT_H_COLS        = { hour = "Hora", dungeon = "Mazmorra", time = "Tiempo", delta = "vs. récord",
+                         group = "Grupo", char = "Personaje" }
   L.IT_H_RECORD      = "récord"
   L.IT_H_UNFINISHED  = "sin terminar"
-  L.IT_H_RUN1        = "1 run"
-  L.IT_H_RUNS        = "%d runs"
-  L.IT_H_MEAN        = "media %s"
   L.IT_H_BEST        = "récord %s"
-  L.IT_H_KEPT        = "Se guardan las últimas %d de la cuenta"
+  L.IT_H_SOLO        = "Solo"
+  L.IT_H_PARTY       = "+%d"
+  L.IT_H_SHOW_OPEN   = "Ver incompletas"
+  L.IT_H_DONE1       = "1 run completa"
+  L.IT_H_DONE        = "%d runs completas"
+  L.IT_H_HIDDEN1     = "1 incompleta oculta"
+  L.IT_H_HIDDEN      = "%d incompletas ocultas"
+  L.IT_H_OPEN1       = "1 incompleta"
+  L.IT_H_OPEN        = "%d incompletas"
+  L.IT_H_HINT        = "Pasa el ratón por una run para ver el detalle · se guardan las últimas %d"
+  L.IT_H_T_GROUP     = "GRUPO"
+  L.IT_H_T_RESULT    = "RESULTADO"
+  L.IT_H_T_BOSSES    = "JEFES"
+  L.IT_H_T_XP        = "XP"
+  L.IT_H_T_GOLD      = "Oro"
+  L.IT_H_T_LEVEL     = "subes a %d"
+  L.IT_H_T_LEVELS1   = "+1 nivel"
+  L.IT_H_T_LEVELS    = "+%d niveles"
+  L.IT_H_T_YOU       = "tú"
   L.IT_H_EMPTY       = "Aún no hay runs: se guarda una al terminar una mazmorra o al salir con algún jefe muerto."
   L.IT_H_NO_MATCH    = "Ninguna run coincide con estos filtros."
   L.IT_H_TODAY       = "Hoy"
   L.IT_H_YESTERDAY   = "Ayer"
   L.IT_H_MONTHS      = { "ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic" }
+  L.IT_H_DAYS        = { "dom", "lun", "mar", "mié", "jue", "vie", "sáb" }
   L.IT_SET = {
     autoShow    = { "Mostrar al entrar en una mazmorra", "Fuera se oculta solo" },
     compact     = { "Modo compacto", "Una línea; la lista sale con el mouse" },

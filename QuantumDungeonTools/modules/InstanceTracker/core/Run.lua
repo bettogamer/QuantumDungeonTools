@@ -32,7 +32,7 @@ local FIELDS = {
   "instanceID", "name", "difficulty", "startedAt", "finishedAt",
   "listKnown", "xp", "degraded", "archived", "endedAt", "lockKilled", "copy",
   "pausedAt", "pausedTotal", "deaths", "pb", "newRecord", "copper", "group", "levels", "trash",
-  "char", "waiting", "clockAt", "wing", "wingSure", "instanceName", "entryPos",
+  "char", "waiting", "clockAt", "wing", "wingSure", "instanceName", "entryPos", "level",
 }
 
 -- A kill (PARTY_KILL) and a boss event this close are the same death (ForeverDungeonJournal
@@ -82,6 +82,9 @@ function Run.new(info, deps)
   self.wingSure = nil     -- true once a boss confirmed the wing
   self.instanceName = nil -- GetInstanceInfo name, kept when `name` becomes the wing's label
   self.entryPos = nil     -- last outdoor sample before entering { map, x, y } (door learning)
+  self.members = nil      -- who ran it, the player included: { { name, class, race, sex, role,
+                          -- self } } (History tooltip, docs/29); older runs: nil
+  self.level = nil        -- the player's level when the run was last sampled ("level 53")
   return self
 end
 
@@ -567,6 +570,19 @@ local function copyRep(rep)
   return out
 end
 
+local function copyMembers(list)
+  if type(list) ~= "table" then return nil end
+  local out = {}
+  for i, m in ipairs(list) do
+    if type(m) == "table" then
+      out[#out + 1] = { name = m.name, class = m.class, race = m.race, sex = m.sex, role = m.role,
+                        self = m.self }
+    end
+    if i >= 5 then break end
+  end
+  return out
+end
+
 local function copyPB(pb)
   if type(pb) ~= "table" then return nil end
   local splits = {}
@@ -580,6 +596,7 @@ function Run:toTable()
   t.bosses = copyBosses(self.bosses)
   t.pb = copyPB(self.pb)
   t.rep = copyRep(self.rep)
+  t.members = copyMembers(self.members)
   return t
 end
 
@@ -592,6 +609,7 @@ function Run.fromTable(t, deps)
   self.bosses = copyBosses(t.bosses)
   self.pb = copyPB(t.pb)
   self.rep = copyRep(t.rep) or {}
+  self.members = copyMembers(t.members)
   self._seq = #self.bosses
   for _, b in ipairs(self.bosses) do
     if b.seq > self._seq then self._seq = b.seq end

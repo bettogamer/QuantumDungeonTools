@@ -141,3 +141,17 @@ Decisiones del owner sobre el dibujo:
 - Se **mantiene el icono de raza/sexo**.
 Pendiente: estados «run vieja sin grupo» y «rol desconocido»; si los tiempos de jefe son
 acumulados (dibujado así) o por jefe; OK final del owner antes de código; medir roles in-game.
+
+## Código (2026-11-21, tras el OK del owner al lienzo)
+
+Hecho: 6 columnas (Hora · Mazmorra+dificultad+ala · Tiempo · vs. récord · Grupo «+N»/«Solo» ·
+Personaje), separadores de día («HOY · SÁB 21 NOV»), «Ver incompletas» (apagado por defecto; el
+pie cuenta las ocultas), hover de fila (lavado oro + barra izquierda) y tooltip propio animado
+(Weave) con cabecera, GRUPO, RESULTADO y JEFES (`History.detail`, `HistoryTab.lua`). Por run se
+guardan `members` `{ name, class, race, sex, role, self }` y `level` (campos nuevos; `run.group`
+no cambia). Estados pendientes resueltos así: run vieja → GRUPO con los nombres (sin iconos, en
+crema) más el jugador; rol desconocido → hueco vacío, nombres alineados; tiempos de jefe
+acumulados (como el dibujo). Ventana estrecha: si no caben filtros + interruptor, primero baja la
+hora al pie y luego se quitan las etiquetas de los filtros (la cabecera de columnas ya los nombra).
+Falta: verlo in-game (captura a ancho mínimo y con tooltip) y la medición de rol/raza en una run
+(lista de pruebas del plan M1).

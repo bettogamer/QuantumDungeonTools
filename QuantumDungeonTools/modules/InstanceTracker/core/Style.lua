@@ -17,6 +17,8 @@ local C = {
   alertBg     = rgba(HEX.panel, 0.88),     -- 10/10 alert and 8/10 strip (artboard Avisos)
   goldBorder  = rgba(HEX.gold, 0.6),       -- 8/10 strip border
   recordWash  = rgba(HEX.turquoise, 0.08), -- History row that set the record
+  goldRule    = rgba(HEX.gold, 0.18),      -- History day separator
+  tipBorder   = rgba(HEX.gold, 0.35),      -- History row tooltip border
 }
 
 -- Sizes (canvas px; Style.extend scales them by Base.GEO, see core/Style.lua). tagPadX/Y are
@@ -117,10 +119,30 @@ local SIZE = {
   histDiffMin = 84,
   histCharMin = 90,     -- ...and then "Instances last hour" moves to the footer
   histHeadH   = 30,  -- column header (padding 8 + 14 + 8)
-  histRowH    = 32,  -- a run row (padding 9 + 14 + 9)
-  histGap     = 8,   -- between columns
-  histPadX    = 4,   -- row padding left and right
-  histFootH   = 36,  -- "12 runs · mean · record" footer (padding 10 + 14 + 12)
+  histRowH    = 38,  -- a run row: dungeon name + wing line (padding 6 + 12 + 4 + 10 + 6)
+  histGap     = 12,  -- between columns (artboard «Historial con tooltip»: gap 12)
+  histPadX    = 6,   -- row padding left and right
+  histFootH   = 36,  -- "9 completed runs · 1 unfinished hidden" footer (padding 10 + 14 + 12)
+  histSepH    = 26,  -- day separator "TODAY · SAT 21 NOV" (padding 10 + 12 + 4)
+  histSepPadB = 4,   -- separator text -> its gold rule
+  histWingGap = 4,   -- dungeon name -> wing line (owner: 4 px of air)
+  histTagGap  = 6,   -- dungeon name -> difficulty badge
+  histUsers   = 13,  -- group icon of the row
+  histIconGap = 4,   -- group icon -> "+4"
+  histShowGap = 12,  -- character select -> "Show unfinished"
+  histHoverBar = 2,  -- gold bar on the left of the hovered row
+  -- Row tooltip (our own frame: columns, icons and mixed colors; docs/30 §Implementabilidad)
+  tipW        = 350,
+  tipPad      = 12,
+  tipOffset   = 4,   -- row -> tooltip
+  tipSection  = 10,  -- between sections (gap 10)
+  tipLabelTop = 4,   -- extra air above a section label (docs/30 §6)
+  tipLine     = 5,   -- between the lines of a section
+  tipTimeTop  = 4,   -- sub line -> the big time
+  tipTimeGap  = 8,   -- big time -> delta -> "record 29:51"
+  tipRace     = 20,  -- race icon of a member
+  tipRole     = 16,  -- role icon (Craft Lucide: shield, heart-plus, swords)
+  tipIconGap  = 8,
 }
 
 -- `flags` overrides the theme outline ("OUTLINE, SLUG") for one element: the Slug outline is
@@ -165,6 +187,15 @@ local FONT = {
   histHead    = { size = 11, weight = "semibold", flags = "" }, -- column titles
   histCell    = { size = 12, weight = "medium", flags = "" },
   histHour    = { size = 12, weight = "bold", flags = "" },     -- "8/10"
+  histSmall   = { size = 11, weight = "medium", flags = "" },   -- group and character cells
+  histTag     = { size = 10, weight = "medium", flags = "" },   -- difficulty badge, wing line
+  histSep     = { size = 10, weight = "semibold", flags = "" }, -- day separator
+  tipTitle    = { size = 13, weight = "semibold", flags = "" }, -- row tooltip: dungeon
+  tipSub      = { size = 11, weight = "medium", flags = "" },   -- wing · date, "record 29:51"
+  tipTime     = { size = 22, weight = "bold", flags = "" },     -- the run's time
+  tipText     = { size = 12, weight = "medium", flags = "" },
+  tipSection  = { size = 11, weight = "semibold", flags = "" }, -- GROUP / RESULT / BOSSES
+  tipNote     = { size = 10, weight = "medium", flags = "" },   -- the member's class
 }
 
 local Style = Base.extend({ C = C, SIZE = SIZE, FONT = FONT })

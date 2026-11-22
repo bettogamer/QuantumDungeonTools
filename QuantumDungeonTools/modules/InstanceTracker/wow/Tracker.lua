@@ -173,11 +173,60 @@ function T:GroupKey()
   return ns.InstanceTrackerDetail.groupKey(names)
 end
 
+-- One member of the group for the History tooltip (docs/29): { name, class, race, sex, role,
+-- self }. Every value is checked with issecretvalue first (identity of party units is public
+-- in 12.1.5, but the guard costs nothing); what does not come back public is left out.
+local ROLES = { TANK = true, HEALER = true, DAMAGER = true }
+
+local function call(fn, ...)
+  if not fn then return nil end
+  local ok, a, b, c = pcall(fn, ...)
+  if not ok then return nil end
+  return a, b, c
+end
+
+local function readMember(unit)
+  local name, realm = call(UnitName, unit)
+  name, realm = safeStr(name), safeStr(realm)
+  if not name then return nil end
+  local m = { name = realm and (name .. "-" .. realm) or name }
+  local _, classFile = call(UnitClass, unit)
+  m.class = safeStr(classFile)
+  local _, raceFile = call(UnitRace, unit)
+  m.race = safeStr(raceFile)
+  m.sex = scrubNum((call(UnitSex, unit)))
+  local role = call(UnitGroupRolesAssigned, unit)
+  role = safeStr(role)
+  m.role = role and ROLES[role] and role or nil
+  return m
+end
+
+-- The player and the party members present.
+function T:GroupMembers()
+  local list = {}
+  local me = readMember("player")
+  if me then
+    me.self = true
+    list[1] = me
+  end
+  for i = 1, 4 do
+    local unit = "party" .. i
+    local exists = call(UnitExists, unit)
+    if not issecretvalue(exists) and exists then
+      local m = readMember(unit)
+      if m then list[#list + 1] = m end
+    end
+  end
+  return list
+end
+
 -- The group a run keeps is the last one seen while it was live (it finished with that one).
 function T:SampleGroup()
   local run = self.run
   if run and not run:isFinished() and not run.closed and not run.pausedAt then
     run.group = self:GroupKey()
+    local members = self:GroupMembers()
+    if #members > 0 then run.members = members end
   end
 end
 
@@ -650,6 +699,7 @@ function T:SampleXP()
   self.xpPrev = cur
   local run = self.run
   if not (cur and prev and run and self.inInstance) then return end
+  run.level = cur.level   -- the History tooltip says the level it reached ("level 53")
   local changed = run:addXP(Run.xpDelta(prev, cur))
   if cur.level > prev.level and run:addLevels(cur.level - prev.level) then changed = true end
   if changed then self:_notify("data") end

@@ -410,6 +410,12 @@ cambio de lógica de run añade aquí su caso; se tachan en la run de prueba.
   `/qdt it demo live` → «Trash 34/52 · 65 %».
 - [ ] **Tiempo fuera (F4c)**: morir, correr al cadáver y volver → Detalle «Fuera de la mazmorra m:ss»
   en atenuado; sin salir, la fila no aparece. Demo live → «3:12».
+- [ ] **Historial con tooltip (docs/29)**: tras una run EN GRUPO, en la pestaña Historial pasar el
+  ratón por la run nueva → GRUPO con los 5 (tú incluido, «tú · <clase>»), nombre en color de clase,
+  icono de raza/sexo e icono de rol. **Medir:** ¿`UnitGroupRolesAssigned` da rol en una party de
+  Forever (grupo manual y buscador)? Si no, el hueco de rol sale vacío (esperado). ¿Existen los
+  atlas `raceicon-<raza>-<sexo>`? Si no, sin icono de raza. ¿«Nombre Apellido» sale completo?
+  RESULTADO: «XP +N · subes a L» solo si subiste de nivel; JEFES con el split y la diferencia gris.
 - [ ] **encounterID (punto 8e)**: **sin run dedicada: solo cuando toque esa mazmorra.** Ya medido en las runs del 2026-11-13: Deadmines emite los IDs nuevos 2741-2747 (no los clásicos 161-167 de FDJ) y Excavation Site 3480-3482; Miner Johnson no salió. Anotar qué ID llega en `ENCOUNTER_END` en Gnomeregan, Thaurissan, Thalnos, Lorgus Jett y Rend (el de NF o el alternativo de FDJ), y si los jefes de Dire Maul (Pusillin, Tsu'zee, Hel'nurath), Miner Johnson, Skul, Stonespine y Atal'alarion emiten alguno.
 
 ## Siguiente (handoff 2026-11-13, sesión F4b)
