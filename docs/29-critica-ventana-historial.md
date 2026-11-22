@@ -123,3 +123,21 @@ Propuesta acordada para dibujar (pendiente del OK del owner sobre el reparto):
 - Dato nuevo a guardar por run: miembros `{ name, class, race, sex, role }` incluido el jugador
   (hoy `run.group` = solo nombres de party1..4, y es la firma del «récord con este grupo»: no
   cambiar su formato, campo aparte). Runs viejas: tooltip sin avatar. Rol: medir in-game antes.
+
+## Lienzo dibujado (2026-11-21, versión 90 del lienzo)
+
+Artboard «Instance Tracker · Historial con tooltip por fila (propuesta)» en la página «Ventana
+principal» (`AppHistorialTooltip.dc.html`). Crítica del tooltip: `docs/30-critica-tooltip-historial.md`.
+Decisiones del owner sobre el dibujo:
+- Personajes con **nombre y apellido** (apellidos nuevos en WoW Forever).
+- Ala de la mazmorra con aire bajo el nombre (4 px).
+- Tooltip: sección «RESULTADO» (no «BOTÍN»); muertes en la cabecera junto al delta; deltas de
+  jefe en gris (rojo solo delta total y muertes > 0); sin «→» (posible glifo ausente en Craft);
+  el personaje no se repite en la cabecera.
+- Récord en **cian «Adelantado»** como en la paleta B y el widget (opción A); Mago y tanque
+  comparten ese cian, aceptado.
+- Iconos de rol = **Lucide de Craft**: `shield` (tanque, cian), `heart-plus` (sanador, oro),
+  `swords` (daño, coral). Paleta B no tiene verde.
+- Se **mantiene el icono de raza/sexo**.
+Pendiente: estados «run vieja sin grupo» y «rol desconocido»; si los tiempos de jefe son
+acumulados (dibujado así) o por jefe; OK final del owner antes de código; medir roles in-game.
