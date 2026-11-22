@@ -200,7 +200,8 @@ local function fillLine(line, spec, inner)
   end
   fit(line.left, room)
   local h = math.ceil(math.max(line.left:GetStringHeight(), spec.right and line.right:GetStringHeight() or 0))
-  if spec.icons then h = math.max(h, S.tipRace) end
+  -- A member row is as tall as its race icon even without icons (older runs): same rhythm.
+  if spec.icons or spec.member then h = math.max(h, S.tipRace) end
   line:SetSize(inner, h)
   return h
 end
@@ -217,7 +218,7 @@ local function sections(d)
     local cls = className(m.class, m.sex)
     local note = cls
     if m.self then note = cls and (L.IT_H_T_YOU .. " \194\183 " .. cls) or L.IT_H_T_YOU end
-    group[#group + 1] = { icons = icons, race = raceAtlas(m.race, m.sex), role = m.role,
+    group[#group + 1] = { member = true, icons = icons, race = raceAtlas(m.race, m.sex), role = m.role,
       left = History.charName(m.name), leftColor = m.class and classColor(m.class) or C.cream,
       right = note, rightColor = C.tickIdle, rightFont = FONT.tipNote }
   end
@@ -287,7 +288,7 @@ local function renderBody(d, inner)
     lbl:Show()
     y = y + math.ceil(lbl:GetStringHeight())
     for _, spec in ipairs(sec.lines) do
-      y = y + S.tipLine
+      y = y + (spec.member and S.tipMemberGap or S.tipLine)
       nline = nline + 1
       local line = dlgLine(nline)
       local h = fillLine(line, spec, inner)
@@ -338,7 +339,7 @@ local function showRun(i)
   local content = dlg:GetContent()
   local inner = math.floor(content:GetWidth() or 0)
   if inner <= 0 then inner = S.dlgW - 2 * S.dlgPad end
-  content:SetHeight(renderBody(d, inner))
+  content:SetHeight(math.max(1, renderBody(d, inner) - S.dlgLift))
   dlg:SetDescription(#sub > 0 and table.concat(sub, " \194\183 ") or " ")   -- re-runs the layout
   Dlg.pos:SetText(L.IT_H_POS:format(i, #list))
   Dlg.prev:SetEnabled(i > 1)
@@ -374,8 +375,13 @@ local function buildDialog()
   frame:SetWidth(S.dlgW)
   frame:HookScript("OnHide", closeDetail)   -- Esc hides the frame directly
   Dlg.tag = kit.newTag(frame, FONT.histTag, S.tagPadX, 0)
-  local body = CreateFrame("Frame", nil, dlg:GetContent())
-  body:SetAllPoints()
+  -- Craft leaves 8 px under the header plus a 16 px gap before the content: the body goes up
+  -- `dlgLift` so the time sits where the artboard has it (14 px under the description).
+  local content = dlg:GetContent()
+  local body = CreateFrame("Frame", nil, content)
+  body:SetPoint("TOPLEFT", content, "TOPLEFT", 0, S.dlgLift)
+  body:SetPoint("TOPRIGHT", content, "TOPRIGHT", 0, S.dlgLift)
+  body:SetHeight(1)
   Dlg.body = body
   body.time = dlgText(FONT.dlgTime, C.cream)
   body.time:SetPoint("TOPLEFT", body, "TOPLEFT", 0, 0)
