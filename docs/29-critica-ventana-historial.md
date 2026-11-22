@@ -180,4 +180,5 @@ ni vivo (rango y posición son secretos en mazmorra). Las runs anteriores no tie
 Pintado (lienzo «Historial: detalle en modal», OK del owner 2026-11-21): columna derecha de 32 px
 en GRUPO con rótulo «JEFES» y `k/total` en cada fila; total = jefes de la run (sin raros ni
 pre-muertos); `3/3` apagado (tickIdle), parcial en arena. Runs sin el dato: sin columna. Los raros
-ya no suman kill (`Run:creditKill(list, name)`). Falta verlo in-game con un cambio de grupo.
+ya no suman kill (`Run:creditKill(list, name)`). Visto in-game por el owner (2026-11-21), junto con
+el fondo al 25 %: OK.
