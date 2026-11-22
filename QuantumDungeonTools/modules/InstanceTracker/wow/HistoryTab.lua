@@ -152,6 +152,15 @@ local function dlgLabel(i)
   return fs
 end
 
+-- The small header over a section's right column (GROUP: "BOSSES" over the "2/3").
+local function dlgLabelRight(i)
+  local fs = Dlg.labelsR[i]
+  if fs then return fs end
+  fs = dlgText(FONT.tipNote, C.muted, "RIGHT")
+  Dlg.labelsR[i] = fs
+  return fs
+end
+
 local function dlgLine(i)
   local line = Dlg.lines[i]
   if line then return line end
@@ -164,14 +173,23 @@ local function dlgLine(i)
   line.left:SetWordWrap(false)
   line.right = B.text(line, FONT.tipText, nil, "RIGHT")
   line.right:SetWordWrap(false)
-  line.right:SetPoint("RIGHT", line, "RIGHT", 0, 0)
+  line.kills = B.text(line, FONT.histSmall, nil, "RIGHT")
+  line.kills:SetWordWrap(false)
+  line.kills:SetWidth(S.tipKills)
+  line.kills:SetPoint("RIGHT", line, "RIGHT", 0, 0)
   Dlg.lines[i] = line
   return line
 end
 
--- spec = { icons, race (atlas), role (TANK...), left, leftColor, right, rightColor, rightFont }
+-- spec = { icons, race (atlas), role (TANK...), left, leftColor, right, rightColor, rightFont,
+--          killsCol (the column is there), kills ("2/3" | nil: blank), killsColor }
 local function fillLine(line, spec, inner)
   local x = 0
+  local col = spec.killsCol and S.tipKills or 0
+  line.kills:SetShown(spec.killsCol and spec.kills ~= nil)
+  if spec.killsCol and spec.kills then kit.setText(line.kills, spec.kills, spec.killsColor or C.tickIdle) end
+  line.right:ClearAllPoints()
+  line.right:SetPoint("RIGHT", line, "RIGHT", -col, 0)
   line.race:SetShown(spec.icons and spec.race ~= nil)
   line.role:SetShown(spec.icons and spec.role ~= nil)
   if spec.icons then
@@ -193,7 +211,7 @@ local function fillLine(line, spec, inner)
   line.left:ClearAllPoints()
   line.left:SetPoint("LEFT", line, "LEFT", x, 0)
   line.right:SetShown(spec.right ~= nil)
-  local room = inner - x
+  local room = inner - x - col
   if spec.right then
     kit.setText(line.right, spec.right, spec.rightColor or C.cream)
     room = room - math.ceil(line.right:GetStringWidth()) - S.tipIconGap
@@ -220,9 +238,13 @@ local function sections(d)
     if m.self then note = cls and (L.IT_H_T_YOU .. " \194\183 " .. cls) or L.IT_H_T_YOU end
     group[#group + 1] = { member = true, icons = icons, race = raceAtlas(m.race, m.sex), role = m.role,
       left = History.charName(m.name), leftColor = m.class and classColor(m.class) or C.cream,
-      right = note, rightColor = C.tickIdle, rightFont = FONT.tipNote }
+      right = note, rightColor = C.tickIdle, rightFont = FONT.tipNote,
+      -- "2/3": muted when there for every boss, sand when they missed some (artboard).
+      killsCol = d.showKills, kills = m.killsText, killsColor = m.killsFull and C.tickIdle or C.sand }
   end
-  if #group > 0 then out[#out + 1] = { label = L.IT_H_T_GROUP, lines = group } end
+  if #group > 0 then
+    out[#out + 1] = { label = L.IT_H_T_GROUP, lines = group, rightLabel = d.showKills and L.IT_H_T_BOSSES or nil }
+  end
   -- RESULT: XP (+ the level it reached), gold, reputation per faction.
   local result = {}
   if d.xp then
@@ -286,6 +308,13 @@ local function renderBody(d, inner)
     lbl:ClearAllPoints()
     lbl:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -y)
     lbl:Show()
+    local rl = dlgLabelRight(nl)
+    rl:SetShown(sec.rightLabel ~= nil)
+    if sec.rightLabel then
+      rl:SetText(sec.rightLabel)
+      rl:ClearAllPoints()
+      rl:SetPoint("BOTTOMRIGHT", lbl, "BOTTOMLEFT", inner, 0)
+    end
     y = y + math.ceil(lbl:GetStringHeight())
     for _, spec in ipairs(sec.lines) do
       y = y + (spec.member and S.tipMemberGap or S.tipLine)
@@ -299,6 +328,7 @@ local function renderBody(d, inner)
     end
   end
   for i = nl + 1, #Dlg.labels do Dlg.labels[i]:Hide() end
+  for i = nl + 1, #Dlg.labelsR do Dlg.labelsR[i]:Hide() end
   for i = nline + 1, #Dlg.lines do Dlg.lines[i]:Hide() end
   return y
 end
@@ -388,7 +418,7 @@ local function buildDialog()
   body.delta = dlgText(FONT.dlgDelta, C.cream)
   body.record = dlgText(FONT.tipSub, C.muted)
   body.deaths = dlgText(FONT.tipText, C.red, "RIGHT")
-  Dlg.labels, Dlg.lines = {}, {}
+  Dlg.labels, Dlg.labelsR, Dlg.lines = {}, {}, {}
   -- Footer: Previous · "3 of 9" · Next (Craft.Button outline, sm)
   dlg:ShowFooter(S.dlgFootH)
   local foot = dlg:GetFooter()

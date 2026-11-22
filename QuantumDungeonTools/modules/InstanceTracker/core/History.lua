@@ -458,6 +458,16 @@ function History.detail(t, opts)
     end
   end
   out.bosses = bosses
+  -- Bosses each member was there for, over the bosses of the run ("2/3", artboard «detalle en
+  -- modal»). Only when the run saved it (0.1.0-beta.5+): older runs leave the column out.
+  local total = #bosses
+  for _, m in ipairs(members) do
+    if m.kills and total > 0 then
+      local k = math.min(m.kills, total)
+      m.killsText, m.killsFull = k .. "/" .. total, k >= total
+      out.showKills = true
+    end
+  end
   return out
 end
 

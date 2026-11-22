@@ -173,5 +173,9 @@ La lista del detalle guarda a TODOS los que pasaron por el grupo durante la run 
 mitad salen 6), sin marcar a los que se fueron (`Run:mergeMembers`). La firma `run.group` del
 «récord con este grupo» sigue siendo el grupo del final. Además, cada miembro guarda `kills` = jefes
 muertos (por evento) mientras estaba en el grupo (`Run:creditKill`); «en el grupo» no implica dentro
-ni vivo (rango y posición son secretos en mazmorra). **Aún no se pinta**: falta dibujar en el lienzo
-cómo se ve «4/6» en GRUPO y el OK del owner. Las runs anteriores no tienen el dato.
+ni vivo (rango y posición son secretos en mazmorra). Las runs anteriores no tienen el dato.
+
+Pintado (lienzo «Historial: detalle en modal», OK del owner 2026-11-21): columna derecha de 32 px
+en GRUPO con rótulo «JEFES» y `k/total` en cada fila; total = jefes de la run (sin raros ni
+pre-muertos); `3/3` apagado (tickIdle), parcial en arena. Runs sin el dato: sin columna. Los raros
+ya no suman kill (`Run:creditKill(list, name)`). Falta verlo in-game con un cambio de grupo.

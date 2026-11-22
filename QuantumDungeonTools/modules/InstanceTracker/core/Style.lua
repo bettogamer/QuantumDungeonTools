@@ -147,6 +147,7 @@ local SIZE = {
   tipRace     = 20,  -- race icon of a member
   tipRole     = 16,  -- role icon (Craft Lucide: shield, heart-plus, swords)
   tipIconGap  = 8,
+  tipKills    = 32,  -- GROUP's right column: bosses each member was there for ("2/3")
 }
 
 -- `flags` overrides the theme outline ("OUTLINE, SLUG") for one element: the Slug outline is

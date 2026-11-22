@@ -281,6 +281,22 @@ describe("History: separadores de día, incompletas y tooltip por fila", functio
     assert_eq(table.concat(names, ","), "Tor,Mira,Jun,Kael,Zed")
   end)
 
+  it("detail: jefes por miembro sobre los jefes de la run; runs viejas sin columna", function()
+    local d = History.detail(saved({ len = 60,
+      bosses = { { name = "A", killed = true, killedAt = 10 }, { name = "B", killed = true, killedAt = 20 },
+                 { name = "C", killed = true, killedAt = 30 } },
+      members = { { name = "Tor", role = "TANK", kills = 3 }, { name = "Lun", role = "DAMAGER", kills = 1 },
+                  { name = "Eli", role = "DAMAGER", kills = 5 } } }))
+    assert_eq(d.showKills, true)
+    assert_eq(d.members[1].killsText, "3/3")
+    assert_eq(d.members[1].killsFull, true)
+    assert_eq(d.members[2].killsText, "1/3")
+    assert_eq(d.members[2].killsFull, false)
+    assert_eq(d.members[3].killsText, "3/3")
+    local old = History.detail(saved({ len = 60, members = { { name = "Tor" } } }))
+    assert_eq(old.showKills, nil)
+  end)
+
   it("detail: run sin terminar y run nueva sin récord previo", function()
     local open = History.detail(saved({}), { cellL = { unfinished = "sin terminar" } })
     assert_eq(open.delta, "sin terminar")

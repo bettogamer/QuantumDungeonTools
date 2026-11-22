@@ -574,9 +574,13 @@ function Run:mergeMembers(list)
   return changed
 end
 
--- creditKill(list): a boss died with this group (the group NOW): +1 kill to each of them.
-function Run:creditKill(list)
+-- creditKill(list, name): a boss died with this group (the group NOW): +1 kill to each of them.
+-- A rare does not count (the detail shows kills over the bosses of the run: "2/3"); its group
+-- is still merged.
+function Run:creditKill(list, name)
   self:mergeMembers(list)
+  local b = name ~= nil and self:_find(name) or nil
+  if b and b.rare then return end
   local here = {}
   for _, m in ipairs(type(list) == "table" and list or {}) do
     if type(m) == "table" and type(m.name) == "string" then here[m.name] = true end

@@ -605,7 +605,7 @@ local function bossDied(name, encounterID)
   local run = T.run
   local changed = run and T.inInstance and run:noteBossDeath()   -- before markKilled: the last boss ends the run
   if run and T.inInstance and run:markKilled(safeStr(name)) then
-    run:creditKill(T:GroupMembers())   -- who was in the group for this boss (before archiving)
+    run:creditKill(T:GroupMembers(), safeStr(name))   -- who was in the group for this boss (before archiving)
     changed = true
   end
   if changed then T:_notify("data") end

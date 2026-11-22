@@ -555,6 +555,16 @@ describe("Run: miembros acumulados y kills por miembro", function()
     assert_eq(names(run), "Yo:3,A:3,B:3,C:3,D:1,E:2")
   end)
 
+  it("un raro no suma kill, pero su grupo sí se añade", function()
+    local run = Run.new({ name = "X" })
+    run:markKilled("Rare")
+    run:_find("Rare").rare = true
+    run:creditKill({ { name = "Yo", self = true }, { name = "A" } }, "Rare")
+    assert_eq(names(run), "Yo:0,A:0")
+    run:creditKill({ { name = "Yo", self = true } }, "Jefe")
+    assert_eq(names(run), "Yo:1,A:0")
+  end)
+
   it("refresca clase y rol sin duplicar; sin cambios devuelve false", function()
     local run = Run.new({ name = "X" })
     run:mergeMembers({ { name = "A" } })
