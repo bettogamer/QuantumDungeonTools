@@ -391,6 +391,15 @@ local function buildDialog()
   local dlg = Craft.Dialog:Create(P.pane, { title = "", description = " ", modal = "window",
     fontFlags = "", onClose = closeDetail, closeOnEscape = false })
   Dlg.dialog = dlg
+  -- Darker backdrop (owner, 2026-11-21: 25 % in total, Craft fixes it at 10 %). Fallback (FR-156
+  -- to Craft): one more black layer INSIDE Craft's own backdrop (`dlg._overlay`, private: only
+  -- read, with a guard), so it covers the same window and fades and hides with it.
+  local overlay = dlg._overlay
+  if overlay and overlay.CreateTexture then
+    local dim = overlay:CreateTexture(nil, "BACKGROUND", nil, 1)
+    dim:SetAllPoints(overlay)
+    dim:SetColorTexture(0, 0, 0, S.dlgDim)
+  end
   local frame = dlg:GetFrame()
   -- Built in combat: no keyboard at all (it could not let the other keys through).
   if not InCombatLockdown() then

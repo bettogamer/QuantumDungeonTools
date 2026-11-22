@@ -166,6 +166,8 @@ la ventana), 420 px, título = mazmorra + etiqueta de dificultad (anclada al tí
 «Anterior · 3 de 9 · Siguiente» por la lista filtrada; la fila queda en oro mientras está abierto.
 Ajustes a Craft (sin FR, memoria «Diseño dentro de shadcn»): el fondo es el de Craft (negro 10 %,
 no 55 %) y un clic fuera SACUDE el diálogo en vez de cerrarlo; se cierra con la X o Esc.
+Luego (owner, 2026-11-21) el fondo pasa a 25 % en total: capa propia del 17 % dentro del backdrop
+de Craft (`S.dlgDim`), con FR-156 a Craft para un `overlayAlpha`.
 
 ## Miembros acumulados y kills por miembro (owner, 2026-11-21)
 

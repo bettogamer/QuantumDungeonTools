@@ -138,6 +138,7 @@ local SIZE = {
   dlgW        = 420,
   dlgPad      = 16,  -- Craft's dialog padding (p-4): footer buttons inset
   dlgFootH    = 44,  -- Previous · "3 of 9" · Next
+  dlgDim      = 0.17, -- extra black over Craft's 10 % backdrop: 1 - 0.9 * 0.83 = 25 % in total
   dlgLift     = 14,  -- body pulled up into Craft's header padding (description -> time: 14)
   tipSection  = 10,  -- between sections (gap 10)
   tipMemberGap = 6,  -- between the member rows of GROUP (gap 6; result and bosses: tipLine)
