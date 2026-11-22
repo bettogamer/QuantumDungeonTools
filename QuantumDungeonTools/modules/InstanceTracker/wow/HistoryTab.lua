@@ -353,10 +353,24 @@ local function closeDetail()
 end
 
 local function buildDialog()
+  -- Esc: Craft puts both the dialog and the main window in UISpecialFrames, and Blizzard's
+  -- CloseSpecialWindows hides EVERY shown one, so Esc closed the window too. Fallback (FR to
+  -- Craft): the dialog stays out of UISpecialFrames and eats Esc itself; every other key goes
+  -- on to the game. In combat the propagation cannot change: Esc then closes both, as before.
   local dlg = Craft.Dialog:Create(P.pane, { title = "", description = " ", modal = "window",
-    fontFlags = "", onClose = closeDetail })
+    fontFlags = "", onClose = closeDetail, closeOnEscape = false })
   Dlg.dialog = dlg
   local frame = dlg:GetFrame()
+  -- Built in combat: no keyboard at all (it could not let the other keys through).
+  if not InCombatLockdown() then
+    frame:EnableKeyboard(true)
+    frame:SetPropagateKeyboardInput(true)
+  end
+  frame:SetScript("OnKeyDown", function(self, key)
+    local esc = key == "ESCAPE"
+    if not InCombatLockdown() then self:SetPropagateKeyboardInput(not esc) end
+    if esc then dlg:Hide() end
+  end)
   frame:SetWidth(S.dlgW)
   frame:HookScript("OnHide", closeDetail)   -- Esc hides the frame directly
   Dlg.tag = kit.newTag(frame, FONT.histTag, S.tagPadX, 0)
