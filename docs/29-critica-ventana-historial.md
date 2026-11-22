@@ -109,3 +109,17 @@ artboard «Historial» de la página «Ventana principal» → columna/2.ª lín
 separadores de día (Hoy/Ayer/fecha) con solo la hora en la fila, grupo «+4»/«Solo» con tooltip
 (nombres en color de clase), interruptor «ver incompletas» (apagado por defecto), cabeceras
 cortas/menos columnas. Roles: medir in-game (`UnitGroupRolesAssigned` en party de Forever) antes.
+
+## Idea del owner (2026-11-21): menos columnas + tooltip de detalle por fila
+
+Propuesta acordada para dibujar (pendiente del OK del owner sobre el reparto):
+- **Fila (5 columnas):** fecha (solo hora, separadores Hoy/Ayer/fecha) · mazmorra (+ dificultad
+  en pequeño; ala en Scarlet) · tiempo · vs récord · personaje (pequeño). Mini-indicador de grupo
+  (iconos de rol o «+4»/«Solo»). Vuelve a tener sentido el filtro «All dungeons».
+- **Tooltip al pasar por la fila:** grupo (icono de raza/sexo del juego + rol + nombre en color de
+  clase), muertes, XP (+niveles), oro, reputación, splits de jefes si caben.
+- Avatares: NO retrato 3D (solo existe con la unidad presente); SÍ icono de raza/sexo (atlas local).
+  Loom no hace falta (y está en diseño v0, sin código).
+- Dato nuevo a guardar por run: miembros `{ name, class, race, sex, role }` incluido el jugador
+  (hoy `run.group` = solo nombres de party1..4, y es la firma del «récord con este grupo»: no
+  cambiar su formato, campo aparte). Runs viejas: tooltip sin avatar. Rol: medir in-game antes.
