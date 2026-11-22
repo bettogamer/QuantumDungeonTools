@@ -4,6 +4,8 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 
 ## [Unreleased]
 
+## [0.2.0-beta.1] - 2026-11-21
+
 ### Cambiado
 
 - **Historial rediseñado: menos columnas y el detalle de cada run con un clic.** Cada fila enseña la
@@ -14,6 +16,9 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
   el oro, la reputación y el tiempo de cada jefe frente al récord; «Anterior» y «Siguiente»
   recorren la lista sin cerrarla. Las runs sin terminar se ocultan salvo que marques
   «Ver incompletas». Las runs guardadas antes de esta versión enseñan solo los nombres del grupo.
+- **El detalle guarda a todos los que pasaron por el grupo** (con un cambio a mitad de run salen
+  6) y, para cada uno, cuántos jefes de la run mató con vosotros («2/3»). Los raros no cuentan.
+  El fondo del detalle oscurece un poco más la ventana principal.
 
 ### Corregido
 

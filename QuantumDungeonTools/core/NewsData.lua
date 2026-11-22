@@ -8,6 +8,21 @@ local _, ns = ...
 
 ns.NewsData = {
   {
+    version = "0.2.0-beta.1", date = "2026-11-21",
+    es = {
+      "Historial: menos columnas, las runs agrupadas por día y el detalle de cada run con un clic "
+        .. "(tiempo, récord, grupo, XP, oro, reputación y jefes).",
+      "Detalle de la run: todos los que pasaron por el grupo y cuántos jefes mató cada uno (\"2/3\").",
+      "Scarlet Monastery: cada ala es su propia run, con su récord; la run ya termina.",
+    },
+    en = {
+      "History: fewer columns, runs grouped by day and each run's detail with one click (time, "
+        .. "record, group, XP, gold, reputation and bosses).",
+      "Run detail: everyone who was in the group and how many bosses each one killed (\"2/3\").",
+      "Scarlet Monastery: each wing is its own run, with its own record; the run now ends.",
+    },
+  },
+  {
     version = "0.1.0-beta.4", date = "2026-11-20",
     es = {
       "Reloj de la run: arranca con el primer combate dentro, no al entrar; esperar al grupo ya "

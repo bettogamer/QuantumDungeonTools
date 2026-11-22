@@ -6,13 +6,16 @@
 
 ---
 
-## v0.1.0-beta.4 — Instance Tracker fixes
+## v0.2.0-beta.1 — New History and Scarlet Monastery wings
 
-- Run timer: it now starts with the first fight inside the dungeon (or the first death), not at
-  the door, so waiting for the group no longer counts. Records saved before this were timed from
-  the entrance, so new runs may beat them without being faster.
-- Excavation Site: Wetlands no longer keeps restarting the run and flooding the instances-per-hour
-  count (481/10) with constant warnings.
-- A `/reload` inside the dungeon keeps the same run and no longer counts another entry.
-- Moving between subzones inside the dungeon can no longer restart the run.
-- Boss ping now works with a Spanish game client (`/aviso`, "Atacar").
+- History redesigned: fewer columns (time of day, dungeon with difficulty and wing, run time,
+  difference to your record, group, character) and runs grouped by day (Today, Yesterday, date).
+- Click a run to open its detail in the middle of the window: time and record, deaths, the group
+  with role and class, XP and the level you reached, gold, reputation and each boss against your
+  record. "Previous" and "Next" walk the list without closing it.
+- The detail lists everyone who was in the group during the run (a swap mid-run shows 6) and how
+  many of the run's bosses each one killed with you ("2/3"). Runs saved before this version only
+  show the group's names.
+- Unfinished runs are hidden unless you tick "Show unfinished".
+- Scarlet Monastery: each wing is now its own run, with its own record and history; before, the run
+  waited for all 7 bosses and never ended.
