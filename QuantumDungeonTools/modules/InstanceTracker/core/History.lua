@@ -176,7 +176,8 @@ end
 ------------------------------------------------------------------------------
 -- Rows
 ------------------------------------------------------------------------------
--- Members of a saved run: { name, class, race, sex, role, self } (Tracker, from 0.1.0-beta.5).
+-- Members of a saved run: { name, class, race, sex, role, self, kills } (Tracker, from
+-- 0.1.0-beta.5; everyone who was in the group, kills = bosses killed while in it).
 -- Runs saved before only have the party names (run.group) and the player (run.char): they
 -- come back as bare names, `bare = true` (no class, race nor role: the tooltip shows names).
 function History.members(t)
@@ -187,7 +188,8 @@ function History.members(t)
       if type(m) == "table" and str(m.name) then
         out[#out + 1] = { name = m.name, class = str(m.class) and m.class or nil,
           race = str(m.race) and m.race or nil, sex = num(m.sex) and m.sex or nil,
-          role = str(m.role) and m.role or nil, self = m.self == true or nil }
+          role = str(m.role) and m.role or nil, self = m.self == true or nil,
+          kills = num(m.kills) and m.kills or nil }
       end
     end
     return out

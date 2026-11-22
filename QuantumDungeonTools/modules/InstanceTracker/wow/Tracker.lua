@@ -225,8 +225,7 @@ function T:SampleGroup()
   local run = self.run
   if run and not run:isFinished() and not run.closed and not run.pausedAt then
     run.group = self:GroupKey()
-    local members = self:GroupMembers()
-    if #members > 0 then run.members = members end
+    run:mergeMembers(self:GroupMembers())   -- everyone who passed through the group stays
   end
 end
 
@@ -605,7 +604,10 @@ local function bossDied(name, encounterID)
   T:_startClock()
   local run = T.run
   local changed = run and T.inInstance and run:noteBossDeath()   -- before markKilled: the last boss ends the run
-  if run and T.inInstance and run:markKilled(safeStr(name)) then changed = true end
+  if run and T.inInstance and run:markKilled(safeStr(name)) then
+    run:creditKill(T:GroupMembers())   -- who was in the group for this boss (before archiving)
+    changed = true
+  end
   if changed then T:_notify("data") end
   C_Timer.After(REFRESH_DELAY, function()
     requestLockout()

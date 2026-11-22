@@ -166,3 +166,12 @@ la ventana), 420 px, título = mazmorra + etiqueta de dificultad (anclada al tí
 «Anterior · 3 de 9 · Siguiente» por la lista filtrada; la fila queda en oro mientras está abierto.
 Ajustes a Craft (sin FR, memoria «Diseño dentro de shadcn»): el fondo es el de Craft (negro 10 %,
 no 55 %) y un clic fuera SACUDE el diálogo en vez de cerrarlo; se cierra con la X o Esc.
+
+## Miembros acumulados y kills por miembro (owner, 2026-11-21)
+
+La lista del detalle guarda a TODOS los que pasaron por el grupo durante la run (con un cambio a
+mitad salen 6), sin marcar a los que se fueron (`Run:mergeMembers`). La firma `run.group` del
+«récord con este grupo» sigue siendo el grupo del final. Además, cada miembro guarda `kills` = jefes
+muertos (por evento) mientras estaba en el grupo (`Run:creditKill`); «en el grupo» no implica dentro
+ni vivo (rango y posición son secretos en mazmorra). **Aún no se pinta**: falta dibujar en el lienzo
+cómo se ve «4/6» en GRUPO y el OK del owner. Las runs anteriores no tienen el dato.

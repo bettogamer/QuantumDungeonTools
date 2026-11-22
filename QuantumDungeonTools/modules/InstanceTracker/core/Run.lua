@@ -82,8 +82,9 @@ function Run.new(info, deps)
   self.wingSure = nil     -- true once a boss confirmed the wing
   self.instanceName = nil -- GetInstanceInfo name, kept when `name` becomes the wing's label
   self.entryPos = nil     -- last outdoor sample before entering { map, x, y } (door learning)
-  self.members = nil      -- who ran it, the player included: { { name, class, race, sex, role,
-                          -- self } } (History tooltip, docs/29); older runs: nil
+  self.members = nil      -- EVERYONE who was in the group during the run, the player included,
+                          -- in arrival order: { { name, class, race, sex, role, self, kills } }
+                          -- (kills = bosses killed while in the group; History detail, docs/29)
   self.level = nil        -- the player's level when the run was last sampled ("level 53")
   return self
 end
@@ -540,6 +541,52 @@ function Run.xpDelta(prev, cur)
 end
 
 ------------------------------------------------------------------------------
+-- Members (docs/29): who was in the group during the run
+------------------------------------------------------------------------------
+Run.MAX_MEMBERS = 40   -- a guard for the saved list, far above any dungeon group with swaps
+
+-- mergeMembers(list): adds the ones not seen yet (by name) and refreshes what the game told us
+-- of the known ones; nobody is dropped (someone who left still ran part of it). list = the
+-- group NOW: { { name, class, race, sex, role, self } }. Returns true if anything changed.
+function Run:mergeMembers(list)
+  if type(list) ~= "table" then return false end
+  self.members = self.members or {}
+  local byName, changed = {}, false
+  for _, m in ipairs(self.members) do byName[m.name] = m end
+  for _, m in ipairs(list) do
+    if type(m) == "table" and type(m.name) == "string" and m.name ~= "" then
+      local known = byName[m.name]
+      if not known then
+        if #self.members >= Run.MAX_MEMBERS then break end
+        known = { name = m.name }
+        self.members[#self.members + 1] = known
+        byName[m.name] = known
+        changed = true
+      end
+      for _, k in ipairs({ "class", "race", "sex", "role", "self" }) do
+        if m[k] ~= nil and known[k] ~= m[k] then
+          known[k] = m[k]
+          changed = true
+        end
+      end
+    end
+  end
+  return changed
+end
+
+-- creditKill(list): a boss died with this group (the group NOW): +1 kill to each of them.
+function Run:creditKill(list)
+  self:mergeMembers(list)
+  local here = {}
+  for _, m in ipairs(type(list) == "table" and list or {}) do
+    if type(m) == "table" and type(m.name) == "string" then here[m.name] = true end
+  end
+  for _, m in ipairs(self.members or {}) do
+    if here[m.name] then m.kills = (m.kills or 0) + 1 end
+  end
+end
+
+------------------------------------------------------------------------------
 -- Persistence
 ------------------------------------------------------------------------------
 local function copyBosses(src)
@@ -576,9 +623,9 @@ local function copyMembers(list)
   for i, m in ipairs(list) do
     if type(m) == "table" then
       out[#out + 1] = { name = m.name, class = m.class, race = m.race, sex = m.sex, role = m.role,
-                        self = m.self }
+                        self = m.self, kills = m.kills }
     end
-    if i >= 5 then break end
+    if i >= Run.MAX_MEMBERS then break end
   end
   return out
 end

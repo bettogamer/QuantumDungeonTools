@@ -534,3 +534,42 @@ describe("InstanceRun: reloj desde el primer combate", function()
     assert_eq(r:elapsed(), 900)
   end)
 end)
+
+-- docs/29 (owner, 2026-11-21): everyone who was in the group, and the bosses each one was there for.
+describe("Run: miembros acumulados y kills por miembro", function()
+  local function names(run)
+    local out = {}
+    for i, m in ipairs(run.members or {}) do out[i] = m.name .. ":" .. tostring(m.kills or 0) end
+    return table.concat(out, ",")
+  end
+
+  it("quien se va sigue en la lista y el que entra se añade al final (6 con un cambio)", function()
+    local run = Run.new({ name = "X" })
+    local g1 = { { name = "Yo", self = true }, { name = "A" }, { name = "B" }, { name = "C" }, { name = "D" } }
+    assert_true(run:mergeMembers(g1))
+    run:creditKill(g1)
+    local g2 = { { name = "Yo", self = true }, { name = "A" }, { name = "B" }, { name = "C" }, { name = "E" } }
+    run:creditKill(g2)
+    run:creditKill(g2)
+    assert_eq(#run.members, 6)
+    assert_eq(names(run), "Yo:3,A:3,B:3,C:3,D:1,E:2")
+  end)
+
+  it("refresca clase y rol sin duplicar; sin cambios devuelve false", function()
+    local run = Run.new({ name = "X" })
+    run:mergeMembers({ { name = "A" } })
+    assert_true(run:mergeMembers({ { name = "A", class = "MAGE", role = "DAMAGER" } }))
+    assert_eq(#run.members, 1)
+    assert_eq(run.members[1].class, "MAGE")
+    assert_eq(run:mergeMembers({ { name = "A", class = "MAGE" } }), false)
+  end)
+
+  it("los miembros y sus kills sobreviven a toTable / fromTable", function()
+    local run = Run.new({ name = "X" })
+    run:creditKill({ { name = "Yo", self = true, class = "PALADIN" }, { name = "A" } })
+    local back = Run.fromTable(run:toTable())
+    assert_eq(names(back), "Yo:1,A:1")
+    assert_eq(back.members[1].self, true)
+    assert_eq(back.members[1].class, "PALADIN")
+  end)
+end)
