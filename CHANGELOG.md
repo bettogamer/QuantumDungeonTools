@@ -6,12 +6,13 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 
 ### Cambiado
 
-- **Historial rediseñado: menos columnas y el detalle al pasar el ratón.** Cada fila enseña la
+- **Historial rediseñado: menos columnas y el detalle de cada run con un clic.** Cada fila enseña la
   hora, la mazmorra con su dificultad (y el ala en Scarlet Monastery), el tiempo, la diferencia
   con el récord, el grupo («+4» o «Solo») y el personaje; las runs se agrupan por día (Hoy, Ayer,
-  fecha). Al pasar el ratón por una run sale su detalle: tiempo y récord, muertes, el grupo con
-  su rol (tanque, sanador, daño) y clase, la XP y el nivel al que subiste, el oro, la reputación
-  y el tiempo de cada jefe frente al récord. Las runs sin terminar se ocultan salvo que marques
+  fecha). Al hacer clic en una run se abre su detalle en una ventana centrada: tiempo y récord,
+  muertes, el grupo con su rol (tanque, sanador, daño) y clase, la XP y el nivel al que subiste,
+  el oro, la reputación y el tiempo de cada jefe frente al récord; «Anterior» y «Siguiente»
+  recorren la lista sin cerrarla. Las runs sin terminar se ocultan salvo que marques
   «Ver incompletas». Las runs guardadas antes de esta versión enseñan solo los nombres del grupo.
 
 ### Corregido

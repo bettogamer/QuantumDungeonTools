@@ -410,8 +410,8 @@ cambio de lógica de run añade aquí su caso; se tachan en la run de prueba.
   `/qdt it demo live` → «Trash 34/52 · 65 %».
 - [ ] **Tiempo fuera (F4c)**: morir, correr al cadáver y volver → Detalle «Fuera de la mazmorra m:ss»
   en atenuado; sin salir, la fila no aparece. Demo live → «3:12».
-- [ ] **Historial con tooltip (docs/29)**: tras una run EN GRUPO, en la pestaña Historial pasar el
-  ratón por la run nueva → GRUPO con los 5 (tú incluido, «tú · <clase>»), nombre en color de clase,
+- [ ] **Historial con detalle (docs/29)**: tras una run EN GRUPO, en la pestaña Historial hacer
+  clic en la run nueva → GRUPO con los 5 (tú incluido, «tú · <clase>»), nombre en color de clase,
   icono de raza/sexo e icono de rol. **Medir:** ¿`UnitGroupRolesAssigned` da rol en una party de
   Forever (grupo manual y buscador)? Si no, el hueco de rol sale vacío (esperado). ¿Existen los
   atlas `raceicon-<raza>-<sexo>`? Si no, sin icono de raza. ¿«Nombre Apellido» sale completo?

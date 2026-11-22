@@ -249,13 +249,14 @@ describe("History: separadores de día, incompletas y tooltip por fila", functio
     local at = os.time({ year = 2026, month = 11, day = 21, hour = 18, min = 23, sec = 20 })
     local d = History.detail(saved({ at = at, len = 1900, deaths = 1, pb = { total = 1791, splits = { A = 560 } },
       name = "Scarlet Monastery: Cathedral", instanceName = "Scarlet Monastery", wing = "ScarletMonasteryCathedral",
-      xp = 38900, levels = 1, level = 53, copper = 61500, rep = { ["Argent Dawn"] = 420 },
+      char = "Kael-R", xp = 38900, levels = 1, level = 53, copper = 61500, rep = { ["Argent Dawn"] = 420 },
       bosses = { { name = "A", killed = true, killedAt = 582, wing = "ScarletMonasteryCathedral" },
                  { name = "B", wing = "ScarletMonasteryCathedral" } } }),
       { date = os.date, L = LD, wings = { ScarletMonasteryCathedral = "Catedral" } })
     assert_eq(d.dungeon, "Scarlet Monastery")
     assert_eq(d.difficulty, "Normal")
     assert_eq(d.sub, "Catedral \194\183 sáb 21 nov, 18:55")
+    assert_eq(d.char, "Kael")
     assert_eq(d.time, "31:40")
     assert_eq(d.delta, "+1:49")
     assert_eq(d.deltaTone, "behind")

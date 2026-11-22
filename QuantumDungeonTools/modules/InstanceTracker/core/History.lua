@@ -390,12 +390,12 @@ function History.footer(s, shown, L)
 end
 
 ------------------------------------------------------------------------------
--- Tooltip of a row (artboard «Historial con tooltip por fila»)
+-- Detail of a row (artboard «Historial: detalle en modal», a Craft.Dialog)
 ------------------------------------------------------------------------------
 local ROLE_RANK = { TANK = 1, HEALER = 2, DAMAGER = 3 }
 
--- History.detail(t, opts) -> what the hover tooltip of a row paints:
---   { dungeon, difficulty, sub (wing · full date), time, timeTone, delta, deltaTone,
+-- History.detail(t, opts) -> what the detail dialog of a row paints:
+--   { dungeon, difficulty, sub (wing · full date), char, time, timeTone, delta, deltaTone,
 --     record (sec | nil), deaths, members = { History.members ... sorted },
 --     xp, levels, level, copper, rep = { { name, amount } }, bosses = { { name, time, delta } } }
 -- Members: tank, healer, damage, unknown; the player last of their role.
@@ -412,6 +412,7 @@ function History.detail(t, opts)
   local out = {
     dungeon = dungeon or History.DASH,
     difficulty = str(run.difficulty) and run.difficulty or nil,
+    char = History.charName(t.char),
     sub = #sub > 0 and table.concat(sub, " \194\183 ") or nil,
     deaths = row.deaths,
     copper = row.copper,

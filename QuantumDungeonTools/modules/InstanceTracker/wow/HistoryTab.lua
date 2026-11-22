@@ -1,12 +1,12 @@
 ---@diagnostic disable: undefined-global
 -- modules/InstanceTracker/wow/HistoryTab.lua -- the History tab of the module page (plan M1 F6d,
--- artboard «Instance Tracker · Historial con tooltip por fila», docs/29).
+-- artboard «Instance Tracker · Historial: detalle en modal», docs/29).
 --
 -- Filter bar (three Craft.Select: dungeon, difficulty, character; the "Show unfinished" switch,
 -- off by default; "Instances last hour" on the right), the column header outside the scroll,
 -- the table inside a Craft.Scroll (day separators + one row per run, frames made once and
--- reused) and the footer. Hovering a row opens its tooltip (group, result, bosses): our own
--- frame, not Craft.Tooltip (columns, icons and mixed colors, docs/30), animated with Weave.
+-- reused) and the footer. Clicking a row opens its detail (group, result, bosses) in a
+-- Craft.Dialog modal over the main window (artboard «Historial: detalle en modal»).
 -- WHAT each cell and the tooltip say comes from core/History.lua (pure, tested); colors and
 -- sizes from core/Style.lua. Works with the module switched off: it only reads the saved history.
 -- Built by wow/Page.lua with the main window's building blocks.
@@ -28,7 +28,7 @@ local filters = { dungeon = ALL, difficulty = ALL, char = ALL }
 local showOpen = false      -- "Show unfinished" (docs/29: off by default)
 local optionSig = {}
 local shown, lastSig = 0, nil
-local Tip = {}      -- the row tooltip
+local Dlg = {}      -- the detail dialog
 
 local function db() return ns.db.instanceTracker end
 local function history() return db().history or {} end
@@ -106,7 +106,9 @@ local function activeFilter(withOpen)
 end
 
 ------------------------------------------------------------------------------
--- Row tooltip (artboard: 350 px, solid panel, gold border; header, GROUP, RESULT, BOSSES)
+-- Detail dialog (artboard «Historial: detalle en modal», owner 2026-11-21): a click on a row
+-- opens a Craft.Dialog centered on the main window, modal over that window only (Esc and the
+-- X close it); Previous / Next in its footer walk the filtered list without closing.
 ------------------------------------------------------------------------------
 local ROLE_ICON = { TANK = "shield", HEALER = "heart-plus", DAMAGER = "swords" }
 local ROLE_TONE = { TANK = "turquoise", HEALER = "gold", DAMAGER = "red" }
@@ -135,25 +137,25 @@ local function className(class, sex)
   return type(names) == "table" and names[class] or nil
 end
 
-local function tipText(font, color, justify)
-  local fs = B.text(Tip.frame, font, color, justify)
+local function dlgText(font, color, justify)
+  local fs = B.text(Dlg.body, font, color, justify)
   fs:SetWordWrap(false)
   fs:SetNonSpaceWrap(false)
   return fs
 end
 
-local function tipLabel(i)
-  local fs = Tip.labels[i]
+local function dlgLabel(i)
+  local fs = Dlg.labels[i]
   if fs then return fs end
-  fs = tipText(FONT.tipSection, C.muted)
-  Tip.labels[i] = fs
+  fs = dlgText(FONT.tipSection, C.muted)
+  Dlg.labels[i] = fs
   return fs
 end
 
-local function tipLine(i)
-  local line = Tip.lines[i]
+local function dlgLine(i)
+  local line = Dlg.lines[i]
   if line then return line end
-  line = CreateFrame("Frame", nil, Tip.frame)
+  line = CreateFrame("Frame", nil, Dlg.body)
   line.race = line:CreateTexture(nil, "ARTWORK")
   line.race:SetSize(S.tipRace, S.tipRace)
   line.role = line:CreateTexture(nil, "ARTWORK")
@@ -163,11 +165,11 @@ local function tipLine(i)
   line.right = B.text(line, FONT.tipText, nil, "RIGHT")
   line.right:SetWordWrap(false)
   line.right:SetPoint("RIGHT", line, "RIGHT", 0, 0)
-  Tip.lines[i] = line
+  Dlg.lines[i] = line
   return line
 end
 
--- spec = { icons, race (atlas), role (TANK...), left, leftColor, leftFont, right, rightColor, rightFont }
+-- spec = { icons, race (atlas), role (TANK...), left, leftColor, right, rightColor, rightFont }
 local function fillLine(line, spec, inner)
   local x = 0
   line.race:SetShown(spec.icons and spec.race ~= nil)
@@ -186,7 +188,6 @@ local function fillLine(line, spec, inner)
     end
     x = x + S.tipRole + S.tipIconGap   -- unknown role: the slot stays, the names stay aligned
   end
-  kit.applyFontOf(line.left, spec.leftFont or FONT.tipText)
   kit.applyFontOf(line.right, spec.rightFont or FONT.tipText)
   kit.setText(line.left, spec.left, spec.leftColor or C.sand)
   line.left:ClearAllPoints()
@@ -204,8 +205,8 @@ local function fillLine(line, spec, inner)
   return h
 end
 
--- The sections of the tooltip as label + line specs; empty ones are left out.
-local function tipSections(d)
+-- The sections of the dialog as label + line specs; empty ones are left out.
+local function sections(d)
   local out = {}
   -- GROUP: tank, healer, damage, unknown; the player last of their role, "you · Paladin".
   local group, icons = {}, false
@@ -250,34 +251,10 @@ local function tipSections(d)
   return out
 end
 
-local function renderTip(d)
-  local f = Tip.frame
-  local inner = S.tipW - 2 * S.tipPad
-  local y = S.tipPad
-  -- Header: dungeon + difficulty badge, wing · date, then the time, delta, record and deaths.
-  kit.setText(f.title, d.dungeon, C.cream)
-  f.tag:SetShown(d.difficulty ~= nil)
-  local tagW = 0
-  if d.difficulty then
-    kit.setTag(f.tag, d.difficulty, C.sand, C.goldSoft)
-    tagW = math.ceil(f.tag:GetWidth()) + S.histTagGap
-  end
-  fit(f.title, inner - tagW)
-  f.title:ClearAllPoints()
-  f.title:SetPoint("TOPLEFT", f, "TOPLEFT", S.tipPad, -y)
-  y = y + math.ceil(math.max(f.title:GetStringHeight(), d.difficulty and f.tag:GetHeight() or 0)) + S.tipLine
-  f.sub:SetShown(d.sub ~= nil)
-  if d.sub then
-    kit.setText(f.sub, d.sub, C.muted)
-    fit(f.sub, inner)
-    f.sub:ClearAllPoints()
-    f.sub:SetPoint("TOPLEFT", f, "TOPLEFT", S.tipPad, -y)
-    y = y + math.ceil(f.sub:GetStringHeight()) + S.tipLine
-  end
-  y = y + S.tipTimeTop
+-- Paints the body (time line + sections) and returns its height.
+local function renderBody(d, inner)
+  local f = Dlg.body
   paint(f.time, d.time, d.timeTone)
-  f.time:ClearAllPoints()
-  f.time:SetPoint("TOPLEFT", f, "TOPLEFT", S.tipPad, -y)
   local last = f.time
   f.delta:SetShown(d.delta ~= nil)
   if d.delta then
@@ -298,111 +275,138 @@ local function renderTip(d)
     f.deaths:ClearAllPoints()
     f.deaths:SetPoint("BOTTOMRIGHT", f.time, "BOTTOMLEFT", inner, 0)
   end
-  y = y + math.ceil(f.time:GetStringHeight())
-  -- Sections
+  local y = math.ceil(f.time:GetStringHeight())
   local nl, nline = 0, 0
-  for _, sec in ipairs(tipSections(d)) do
+  for _, sec in ipairs(sections(d)) do
     y = y + S.tipSection + S.tipLabelTop
     nl = nl + 1
-    local lbl = tipLabel(nl)
+    local lbl = dlgLabel(nl)
     lbl:SetText(sec.label)
     lbl:ClearAllPoints()
-    lbl:SetPoint("TOPLEFT", f, "TOPLEFT", S.tipPad, -y)
+    lbl:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -y)
     lbl:Show()
     y = y + math.ceil(lbl:GetStringHeight())
     for _, spec in ipairs(sec.lines) do
       y = y + S.tipLine
       nline = nline + 1
-      local line = tipLine(nline)
+      local line = dlgLine(nline)
       local h = fillLine(line, spec, inner)
       line:ClearAllPoints()
-      line:SetPoint("TOPLEFT", f, "TOPLEFT", S.tipPad, -y)
+      line:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -y)
       line:Show()
       y = y + h
     end
   end
-  for i = nl + 1, #Tip.labels do Tip.labels[i]:Hide() end
-  for i = nline + 1, #Tip.lines do Tip.lines[i]:Hide() end
-  f:SetSize(S.tipW, y + S.tipPad)
+  for i = nl + 1, #Dlg.labels do Dlg.labels[i]:Hide() end
+  for i = nline + 1, #Dlg.lines do Dlg.lines[i]:Hide() end
+  return y
 end
 
--- Next to the hovered row, from the Duration column (the artboard), below it; above when the
--- screen has no room under the row. `v` = the motion (0..1): it slides into place.
-local function placeTip(v)
-  local r, f = Tip.anchor, Tip.frame
-  if not r then return end
-  local rowW = r:GetWidth() or 0
-  local x = math.max(0, math.min(r.tipX or 0, rowW - S.tipW))
-  local slide = (1 - (v or 1)) * Tip.slide
-  f:ClearAllPoints()
-  local bottom = r:GetBottom()
-  if bottom and bottom - S.tipOffset - f:GetHeight() < 0 then
-    f:SetPoint("BOTTOMLEFT", r, "TOPLEFT", x, S.tipOffset - slide)
-  else
-    f:SetPoint("TOPLEFT", r, "BOTTOMLEFT", x, -S.tipOffset + slide)
+local function markSelected(run)
+  for _, r in ipairs(rows) do
+    local sel = run ~= nil and r:IsShown() and r.run == run
+    r.selected = sel
+    r.select:SetShown(sel)
+    r.bar:SetShown(sel)
+    r.hover:SetShown(not sel and r:IsMouseOver())
+    r.chev:SetShown(sel or r:IsMouseOver())
+    local c = sel and C.gold or C.muted
+    r.chev:SetVertexColor(c.r, c.g, c.b, 1)
   end
 end
 
--- Motion (memory «Componentes animados»): the theme's overlay tokens, as Craft's popovers.
-local function tipMotion()
-  local Weave = LibStub("Weave-1.0")
-  local m = kit.ctx:get()
-  Tip.slide = m.motionSlide or 8
-  Tip.goal = Weave.signal(0)
-  Tip.tween = Weave.tween(Tip.goal, { duration = m.motionFast or 0.12,
-    easing = Weave.easing[m.motionEasing] or Weave.easing.outQuad })
-  Tip.fx = Weave.effect(function()
-    local v = Tip.tween()
-    if type(v) ~= "number" then return end
-    Tip.v = v
-    Tip.frame:SetAlpha(v)
-    placeTip(v)
-    if v <= 0 and Tip.goal:peek() == 0 then Tip.frame:Hide() end
-  end)
-end
-
-local function showTip(r)
-  if not (Tip.frame and r.run) then return end
-  local d = History.detail(r.run, rowOpts())
-  if not d then return end
-  Tip.anchor = r
-  renderTip(d)
-  local f = Tip.frame
-  if not f:IsShown() then
-    f:SetAlpha(0)
-    f:Show()
+-- Paints the run at position `i` of the shown list into the dialog (open or not).
+local function showRun(i)
+  local list = P.order or {}
+  local t = list[i]
+  local d = t and History.detail(t, rowOpts())
+  if not d then return false end
+  Dlg.index, Dlg.run = i, t
+  local dlg = Dlg.dialog
+  dlg:SetTitle(d.dungeon)
+  -- The difficulty badge rides right after the title text (Craft's title has no slot for it).
+  local title = dlg._title
+  Dlg.tag:SetShown(d.difficulty ~= nil and title ~= nil)
+  if d.difficulty and title then
+    kit.setTag(Dlg.tag, d.difficulty, C.sand, C.goldSoft)
+    Dlg.tag:ClearAllPoints()
+    Dlg.tag:SetPoint("LEFT", title, "LEFT", math.ceil(title:GetStringWidth()) + S.histTagGap, 0)
   end
-  placeTip(Tip.v or 0)   -- another row while it is shown: the effect does not run again
-  Tip.goal:set(1)
+  local sub = {}
+  if d.sub then sub[#sub + 1] = d.sub end
+  if d.char then sub[#sub + 1] = d.char end
+  local content = dlg:GetContent()
+  local inner = math.floor(content:GetWidth() or 0)
+  if inner <= 0 then inner = S.dlgW - 2 * S.dlgPad end
+  content:SetHeight(renderBody(d, inner))
+  dlg:SetDescription(#sub > 0 and table.concat(sub, " \194\183 ") or " ")   -- re-runs the layout
+  Dlg.pos:SetText(L.IT_H_POS:format(i, #list))
+  Dlg.prev:SetEnabled(i > 1)
+  Dlg.next:SetEnabled(i < #list)
+  markSelected(t)
+  return true
 end
 
-local function hideTip(now)
-  if not Tip.goal then return end
-  Tip.goal:set(0)
-  if now then Tip.tween:snap(0) end
+local function closeDetail()
+  Dlg.run, Dlg.index = nil, nil
+  markSelected(nil)
 end
 
-local function buildTip(pane)
-  local f = CreateFrame("Frame", nil, pane)
-  f:SetFrameStrata("TOOLTIP")
-  f:SetClampedToScreen(true)
-  f:Hide()
-  Tip.frame = f
-  local bg = f:CreateTexture(nil, "BACKGROUND")
-  bg:SetAllPoints()
-  setColor(bg, C.panel)
-  kit.colorBorder(kit.newBorder(f), C.tipBorder)
-  f.title = tipText(FONT.tipTitle, C.cream)
-  f.tag = kit.newTag(f, FONT.histTag, S.tagPadX, 0)
-  f.tag:SetPoint("LEFT", f.title, "RIGHT", S.histTagGap, 0)
-  f.sub = tipText(FONT.tipSub, C.muted)
-  f.time = tipText(FONT.tipTime, C.cream)
-  f.delta = tipText(FONT.tipText, C.cream)
-  f.record = tipText(FONT.tipSub, C.muted)
-  f.deaths = tipText(FONT.tipText, C.red, "RIGHT")
-  Tip.labels, Tip.lines = {}, {}
-  tipMotion()
-  pane:HookScript("OnHide", function() hideTip(true) end)
+local function buildDialog()
+  local dlg = Craft.Dialog:Create(P.pane, { title = "", description = " ", modal = "window",
+    fontFlags = "", onClose = closeDetail })
+  Dlg.dialog = dlg
+  local frame = dlg:GetFrame()
+  frame:SetWidth(S.dlgW)
+  frame:HookScript("OnHide", closeDetail)   -- Esc hides the frame directly
+  Dlg.tag = kit.newTag(frame, FONT.histTag, S.tagPadX, 0)
+  local body = CreateFrame("Frame", nil, dlg:GetContent())
+  body:SetAllPoints()
+  Dlg.body = body
+  body.time = dlgText(FONT.dlgTime, C.cream)
+  body.time:SetPoint("TOPLEFT", body, "TOPLEFT", 0, 0)
+  body.delta = dlgText(FONT.dlgDelta, C.cream)
+  body.record = dlgText(FONT.tipSub, C.muted)
+  body.deaths = dlgText(FONT.tipText, C.red, "RIGHT")
+  Dlg.labels, Dlg.lines = {}, {}
+  -- Footer: Previous · "3 of 9" · Next (Craft.Button outline, sm)
+  dlg:ShowFooter(S.dlgFootH)
+  local foot = dlg:GetFooter()
+  Dlg.prev = Craft.Button:Create(foot, { text = L.IT_H_PREV, variant = "outline", size = "sm",
+    icon = "chevron-left", fontFlags = "", onClick = function()
+      if Dlg.index then showRun(Dlg.index - 1) end
+    end })
+  Dlg.prev:GetFrame():SetPoint("LEFT", foot, "LEFT", S.dlgPad, 0)
+  Dlg.next = Craft.Button:Create(foot, { text = L.IT_H_NEXT, variant = "outline", size = "sm",
+    icon = "chevron-right", iconPosition = "right", fontFlags = "", onClick = function()
+      if Dlg.index then showRun(Dlg.index + 1) end
+    end })
+  Dlg.next:GetFrame():SetPoint("RIGHT", foot, "RIGHT", -S.dlgPad, 0)
+  Dlg.pos = B.text(foot, FONT.tipText, C.muted, "CENTER")
+  Dlg.pos:SetPoint("CENTER", foot, "CENTER", 0, 0)
+end
+
+local function openDetail(run)
+  if not Dlg.dialog then buildDialog() end
+  for i, t in ipairs(P.order or {}) do
+    if t == run then
+      if showRun(i) then Dlg.dialog:Show() end
+      return
+    end
+  end
+end
+
+-- After a Refresh: the open dialog follows its run in the new list (or closes if it is gone).
+local function syncDetail()
+  if not (Dlg.dialog and Dlg.run) then return end
+  for i, t in ipairs(P.order or {}) do
+    if t == Dlg.run then
+      showRun(i)
+      return
+    end
+  end
+  Dlg.dialog:Hide()
+  closeDetail()
 end
 
 ------------------------------------------------------------------------------
@@ -430,9 +434,8 @@ end
 local CELL_COLS = { hour = 1, time = 3, delta = 4, char = 6 }
 
 local function layoutRow(r, width)
-  local cols = History.columns(width, S.histGap, S.histPadX)
+  local cols = History.columns(width - S.histGutter, S.histGap, S.histPadX)
   r.cols = cols
-  r.tipX = cols[3].x
   for key, i in pairs(CELL_COLS) do
     local fs, c = r[key], cols[i]
     fs:ClearAllPoints()
@@ -448,16 +451,21 @@ local function layoutRow(r, width)
   placeDungeon(r)
 end
 
+-- Hover only lights the row and shows the chevron (nothing opens: owner, 2026-11-21).
 local function rowEnter(r)
+  if r.selected then return end
   r.hover:Show()
-  r.bar:Show()
-  showTip(r)
+  r.chev:Show()
 end
 
 local function rowLeave(r)
+  if r.selected then return end
   r.hover:Hide()
-  r.bar:Hide()
-  hideTip()
+  r.chev:Hide()
+end
+
+local function rowClick(r, button)
+  if button == "LeftButton" and r.run then openDetail(r.run) end
 end
 
 local function getRow(i)
@@ -471,8 +479,12 @@ local function getRow(i)
   setColor(r.wash, C.recordWash)
   r.hover = r:CreateTexture(nil, "BACKGROUND", nil, 1)
   r.hover:SetAllPoints()
-  setColor(r.hover, C.goldHover)
+  setColor(r.hover, C.goldWash)
   r.hover:Hide()
+  r.select = r:CreateTexture(nil, "BACKGROUND", nil, 2)
+  r.select:SetAllPoints()
+  setColor(r.select, C.rowSelected)
+  r.select:Hide()
   r.bar = r:CreateTexture(nil, "ARTWORK")
   r.bar:SetPoint("TOPLEFT")
   r.bar:SetPoint("BOTTOMLEFT")
@@ -495,8 +507,16 @@ local function getRow(i)
   r.users:SetVertexColor(C.muted.r, C.muted.g, C.muted.b, 1)
   r.party = newCell(r, FONT.histSmall)
   r.char = newCell(r, FONT.histSmall)
+  -- Chevron in the right gutter of the row (no column of its own): "this opens".
+  r.chev = r:CreateTexture(nil, "ARTWORK")
+  r.chev:SetSize(S.histChevron, S.histChevron)
+  r.chev:SetPoint("RIGHT", r, "RIGHT", -S.histChevronX, 0)
+  Craft.Icons.Apply(r.chev, "chevron-right", S.histChevron)
+  r.chev:SetVertexColor(C.muted.r, C.muted.g, C.muted.b, 1)
+  r.chev:Hide()
   r:SetScript("OnEnter", rowEnter)
   r:SetScript("OnLeave", rowLeave)
+  r:SetScript("OnMouseUp", rowClick)
   layoutRow(r, P.child:GetWidth())
   rows[i] = r
   return r
@@ -532,6 +552,7 @@ local function fillRow(r, item)
   paint(r.char, cells.char.text, cells.char.tone)
   r.wash:SetShown(cells.record)
   placeDungeon(r)
+  r.hover:SetShown(false)
   r:Show()
 end
 
@@ -544,7 +565,7 @@ end
 
 local function relayout()
   if P.head then
-    local cols = History.columns(P.head:GetWidth(), S.histGap, S.histPadX)
+    local cols = History.columns(P.head:GetWidth() - S.histGutter, S.histGap, S.histPadX)
     for i, col in ipairs(History.COLUMNS) do
       local fs, c = P.headCells[col.key], cols[i]
       fs:ClearAllPoints()
@@ -626,13 +647,16 @@ end
 
 function Tab:Refresh()
   if not P.child then return end
-  hideTip(true)
   local list = history()
   lastSig = signature(list)
   syncFilters(list)
   local base = History.filter(list, activeFilter(false))   -- for the footer's counts
   local f = History.filter(list, activeFilter(true))
   local items = History.items(f, rowOpts())
+  P.order = {}
+  for _, it in ipairs(items) do
+    if it.row then P.order[#P.order + 1] = it.run end
+  end
   local y, nr, ns_ = 0, 0, 0
   for _, it in ipairs(items) do
     if it.sep then
@@ -652,7 +676,10 @@ function Tab:Refresh()
       y = y + S.histRowH
     end
   end
-  for i = nr + 1, #rows do rows[i]:Hide() end
+  for i = nr + 1, #rows do
+    rows[i]:Hide()
+    rows[i].run = nil
+  end
   for i = ns_ + 1, #seps do seps[i]:Hide() end
   shown = nr
   P.child:SetHeight(math.max(1, y))
@@ -661,6 +688,8 @@ function Tab:Refresh()
   P.footLeft:SetText(History.footer(History.summary(base), showOpen, FOOT_L))
   self:RefreshHour()
   layoutBar()
+  markSelected(Dlg.run)
+  syncDetail()
 end
 
 -- Clock tick of the page (only while the tab is on screen): the hour count moves with time,
@@ -795,7 +824,6 @@ function Tab:Build(pane, blocks)
   P.empty:SetPoint("TOPLEFT", child, "TOPLEFT", S.histPadX, -S.histPadX * 3)
   P.empty:SetPoint("RIGHT", child, "RIGHT", -S.histPadX, 0)
 
-  buildTip(pane)
   relayout()
 end
 

@@ -18,7 +18,7 @@ local C = {
   goldBorder  = rgba(HEX.gold, 0.6),       -- 8/10 strip border
   recordWash  = rgba(HEX.turquoise, 0.08), -- History row that set the record
   goldRule    = rgba(HEX.gold, 0.18),      -- History day separator
-  tipBorder   = rgba(HEX.gold, 0.35),      -- History row tooltip border
+  rowSelected = rgba(HEX.gold, 0.10),      -- History row whose detail is open
 }
 
 -- Sizes (canvas px; Style.extend scales them by Base.GEO, see core/Style.lua). tagPadX/Y are
@@ -130,15 +130,17 @@ local SIZE = {
   histUsers   = 13,  -- group icon of the row
   histIconGap = 4,   -- group icon -> "+4"
   histShowGap = 12,  -- character select -> "Show unfinished"
-  histHoverBar = 2,  -- gold bar on the left of the hovered row
-  -- Row tooltip (our own frame: columns, icons and mixed colors; docs/30 §Implementabilidad)
-  tipW        = 350,
-  tipPad      = 12,
-  tipOffset   = 4,   -- row -> tooltip
+  histHoverBar = 2,  -- gold bar on the left of the selected row
+  histGutter  = 24,  -- right gutter of every row: the chevron lives there, no column of its own
+  histChevron = 14,
+  histChevronX = 8,  -- chevron <- row's right edge
+  -- Detail dialog (Craft.Dialog, artboard «Historial: detalle en modal»)
+  dlgW        = 420,
+  dlgPad      = 16,  -- Craft's dialog padding (p-4): footer buttons inset
+  dlgFootH    = 44,  -- Previous · "3 of 9" · Next
   tipSection  = 10,  -- between sections (gap 10)
   tipLabelTop = 4,   -- extra air above a section label (docs/30 §6)
   tipLine     = 5,   -- between the lines of a section
-  tipTimeTop  = 4,   -- sub line -> the big time
   tipTimeGap  = 8,   -- big time -> delta -> "record 29:51"
   tipRace     = 20,  -- race icon of a member
   tipRole     = 16,  -- role icon (Craft Lucide: shield, heart-plus, swords)
@@ -190,9 +192,9 @@ local FONT = {
   histSmall   = { size = 11, weight = "medium", flags = "" },   -- group and character cells
   histTag     = { size = 10, weight = "medium", flags = "" },   -- difficulty badge, wing line
   histSep     = { size = 10, weight = "semibold", flags = "" }, -- day separator
-  tipTitle    = { size = 13, weight = "semibold", flags = "" }, -- row tooltip: dungeon
-  tipSub      = { size = 11, weight = "medium", flags = "" },   -- wing · date, "record 29:51"
-  tipTime     = { size = 22, weight = "bold", flags = "" },     -- the run's time
+  tipSub      = { size = 11, weight = "medium", flags = "" },   -- detail: "record 29:51"
+  dlgTime     = { size = 26, weight = "bold", flags = "" },     -- detail: the run's time
+  dlgDelta    = { size = 13, weight = "medium", flags = "" },   -- detail: "+1:49"
   tipText     = { size = 12, weight = "medium", flags = "" },
   tipSection  = { size = 11, weight = "semibold", flags = "" }, -- GROUP / RESULT / BOSSES
   tipNote     = { size = 10, weight = "medium", flags = "" },   -- the member's class

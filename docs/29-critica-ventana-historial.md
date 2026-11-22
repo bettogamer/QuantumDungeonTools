@@ -155,3 +155,14 @@ acumulados (como el dibujo). Ventana estrecha: si no caben filtros + interruptor
 hora al pie y luego se quitan las etiquetas de los filtros (la cabecera de columnas ya los nombra).
 Falta: verlo in-game (captura a ancho mínimo y con tooltip) y la medición de rol/raza en una run
 (lista de pruebas del plan M1).
+
+## Detalle en modal (owner, 2026-11-21: el tooltip en hover molestaba al barrer la tabla)
+
+Lienzo: artboards «Historial: detalle con clic» (descartado) y «Historial: detalle en modal»
+(elegido). Código: el hover solo ilumina la fila y enseña un chevron en un margen derecho de
+24 px; el clic abre un `Craft.Dialog` con `modal = "window"` (centrado en la ventana, bloquea solo
+la ventana), 420 px, título = mazmorra + etiqueta de dificultad (anclada al título de Craft,
+`dlg._title`, solo lectura y con guarda), descripción = ala · fecha · personaje, pie
+«Anterior · 3 de 9 · Siguiente» por la lista filtrada; la fila queda en oro mientras está abierto.
+Ajustes a Craft (sin FR, memoria «Diseño dentro de shadcn»): el fondo es el de Craft (negro 10 %,
+no 55 %) y un clic fuera SACUDE el diálogo en vez de cerrarlo; se cierra con la X o Esc.
