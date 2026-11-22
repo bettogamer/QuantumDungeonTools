@@ -386,11 +386,28 @@ local function buildDialog()
   Dlg.pos:SetPoint("CENTER", foot, "CENTER", 0, 0)
 end
 
+-- The main window: the outermost frame of the page below UIParent.
+local function mainWindow()
+  local f = P.pane
+  while f and f.GetParent and f:GetParent() and f:GetParent() ~= UIParent do f = f:GetParent() end
+  return f
+end
+
+-- Always opens in the middle of the main window (owner, 2026-11-21): Craft only centers it
+-- until the user drags it (even a click on its header counts), so it is re-anchored on every
+-- open. Anchored to the window, it follows the window if that one moves.
 local function openDetail(run)
   if not Dlg.dialog then buildDialog() end
   for i, t in ipairs(P.order or {}) do
     if t == run then
-      if showRun(i) then Dlg.dialog:Show() end
+      if showRun(i) then
+        Dlg.dialog:Show()
+        local frame, win = Dlg.dialog:GetFrame(), mainWindow()
+        if win then
+          frame:ClearAllPoints()
+          frame:SetPoint("CENTER", win, "CENTER", 0, 0)
+        end
+      end
       return
     end
   end
