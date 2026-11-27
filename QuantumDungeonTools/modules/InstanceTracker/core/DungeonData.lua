@@ -200,7 +200,6 @@ ns.InstanceDungeonData = {
     { ids = { 447 }, names = { "Arcanist Doan" } },
   } },
   { key = "Scholomance", instance = 289, bosses = {
-    { ids = { 2805 }, names = { "Kirtonos the Herald" } },
     { ids = { 2804 }, names = { "Jandice Barov" } },
     { ids = { 2811 }, names = { "Rattlegore" } },
     { ids = { 2809 }, names = { "Marduk Blackpool" } },
@@ -213,6 +212,7 @@ ns.InstanceDungeonData = {
     { ids = { 2807 }, names = { "Lord Alexei Barov" } },
     { ids = { 2806 }, names = { "Lady Illucia Barov" } },
     { ids = { 2801 }, names = { "Darkmaster Gandling" } },
+    { ids = { 2805 }, names = { "Kirtonos the Herald" }, optional = true },
     { ids = { 3055 }, names = { "Kormok" }, optional = true },
   } },
   { key = "ShadowfangKeep", instance = 33, bosses = {
@@ -226,10 +226,17 @@ ns.InstanceDungeonData = {
     { ids = { 2755, 471 }, names = { "Archmage Arugal" } },
   } },
   { key = "ShapersTerrace", instance = 3001, bosses = {
-    { ids = { 3502 }, names = { "Nanaya" } },
-    { ids = { 3597 }, names = { "Snowtalon" } },
+    { ids = { 3498 }, names = { "Titanosaur" } },
+    { ids = { 3501 }, names = { "Venomridge" } },
+    { ids = { 3500 }, names = { "Thunderhoof" } },
+    { ids = { 3507 }, names = { "Direhorn Matriarch" } },
     { ids = { 3503 }, names = { "Cinder" } },
     { ids = { 3505 }, names = { "Bolt" } },
+    { ids = { 3597 }, names = { "Snowtalon" } },
+    { ids = { 3600 }, names = { "Vitrix" } },
+    { ids = { 3499 }, names = { "Izha'Rel and Tor'Rel" } },
+    { ids = { 3502 }, names = { "Nanaya" } },
+    { ids = { 3504 }, names = { "King Op" }, rare = true },
   } },
   { key = "Stockade", instance = 34, bosses = {
     { ids = { 2756 }, names = { "Targorr the Dread" } },
@@ -247,6 +254,8 @@ ns.InstanceDungeonData = {
     { ids = { 478 }, names = { "Balnazzar" } },
     { ids = { 2799 }, names = { "Skul" }, rare = true },
     { ids = { 2800 }, names = { "Stonespine" }, rare = true },
+    { ids = { 476 }, names = { "Malor the Zealous" }, optional = true },
+    { ids = { 2797 }, names = { "Ezra Grimm" }, optional = true },
     { ids = { 2798 }, names = { "Postmaster Malown" }, optional = true },
     { ids = { 482 }, names = { "Magistrate Barthilas" } },
     { ids = { 479 }, names = { "Baroness Anastari" } },
@@ -263,7 +272,7 @@ ns.InstanceDungeonData = {
     { ids = { 3586, 490 }, names = { "Morphaz" } },
     { ids = { 3585, 491 }, names = { "Hazzas" } },
     { ids = { 3584, 493 }, names = { "Shade of Eranikus" } },
-    { ids = { 3583, 492 }, names = { "Avatar of Hakkar" } },
+    { ids = { 3583, 492 }, names = { "Avatar of Hakkar" }, optional = true },
   } },
   { key = "Uldaman", instance = 70, bosses = {
     { ids = { 547 }, names = { "Revelosh" } },
@@ -299,6 +308,6 @@ ns.InstanceDungeonData = {
     { ids = { 599 }, names = { "Shadowpriest Sezz'ziz" } },
     { ids = { 593 }, names = { "Hydromancer Velratha" } },
     { ids = { 594 }, names = { "Gahz'rilla" } },
-    { ids = { 600 }, names = { "Chief Ukorz Sandscalp" } },
+    { ids = { 600 }, names = { "Ruuzlu", "Chief Ukorz Sandscalp" } },
   } },
 }
