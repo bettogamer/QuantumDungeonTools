@@ -316,10 +316,7 @@ muestra que el history no da tiradas o nombres públicos, se reabre el punto abi
 | 4 | El voto Transmog | agente | Se cuenta como Necesidad, sin icono propio (el lienzo no lo dibuja) | ⬜ |
 | 5 | Versión y visibilidad mientras se desarrolla | **owner** | Desarrollo en `main`; «Botín» no aparece en el sidebar hasta F5; se publica como `0.3.0-beta.1` al cerrar F6 | ✅ owner 2026-11-30: la recomendación |
 
-**Siguiente:** acabar F2 en una sesión nueva, con `wow/UI.lua` y su conexión (ver «Falta en
-F2» en §F2). Cargar `AGENTS.md`, este plan, `docs/34-eui-ventana-loot.md` y los tres
-`modules/Loot/core/*.lua`. Como patrón, usar `InstanceTracker/wow/Alerts.lua` §Motion. Si el
-owner ya pasó la autoprueba estática, leerla con `lua scripts/read-check-m3.lua`.
+**Siguiente:** el owner firma B1-B6 de §F2 (prueba con el ejemplo, fuera de mazmorra). Si sale algún fallo, se arregla en `modules/Loot/wow/UI.lua`. Después, F3 en una sesión nueva: tarjeta tras votar, línea de entregado y «Ver el último resultado». Cargar `AGENTS.md`, este plan y `modules/Loot/{core,wow}`.
 
 ## Checklist de cierre del hito
 
