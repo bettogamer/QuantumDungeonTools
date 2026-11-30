@@ -255,7 +255,10 @@ muestra que el history no da tiradas o nombres públicos, se reabre el punto abi
 | 4 | El voto Transmog | agente | Se cuenta como Necesidad, sin icono propio (el lienzo no lo dibuja) | ⬜ |
 | 5 | Versión y visibilidad mientras se desarrolla | **owner** | Desarrollo en `main`; «Botín» no aparece en el sidebar hasta F5; se publica como `0.3.0-beta.1` al cerrar F6 | ✅ owner 2026-11-30: la recomendación |
 
-**Siguiente:** F1 en sesión nueva (cargar `AGENTS.md` + este plan + `docs/31-need-logica.md` §2 y §6).
+**Siguiente:** F2 en una sesión nueva. Cargar `AGENTS.md`, este plan y `docs/32-need-ui.md`
+§1.1–1.2. El primer paso es lanzar `addon-scout` sobre cómo EllesmereUI redibuja
+`GroupLootFrame` (punto abierto 1), con el informe a `docs/34-eui-ventana-loot.md`. F1 está en
+`f799f64`; si el owner ya pasó la autoprueba estática, leerla con `lua scripts/read-check-m3.lua`.
 
 ## Checklist de cierre del hito
 
