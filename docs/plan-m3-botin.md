@@ -148,8 +148,9 @@ luacheck y taintlint. Nada que firmar in-game en esta fase; la autoprueba se rec
 
 **Autoprueba fuera de mazmorra (opcional, 1 min):**
 1. `/reload`.
-2. `/qdt check m3`. El chat debe decir «check m3: 11/11 loot APIs present»; si sale un número
-   menor, falta alguna API, y el reductor dice cuál.
+2. `/qdt check m3`. El chat debe decir «check m3: **10/11** loot APIs present». La que falta
+   es el `GetItemInfo` global, que en Forever ya no existe y es lo esperado. Si sale un número
+   menor, falta alguna otra API, y el reductor dice cuál.
 3. `/reload`, para que se guarde.
 4. El agente lo lee con `lua scripts/read-check-m3.lua`.
 
