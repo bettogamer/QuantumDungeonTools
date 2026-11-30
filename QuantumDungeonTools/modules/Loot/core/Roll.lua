@@ -22,7 +22,7 @@ Roll.PENDING_TTL = 300      -- seconds a history entry waits for its roll window
 Roll.LAST_MAX = 10          -- delivered results kept for "Show the last result" (memory only)
 
 -- Module settings (db.loot). F1 only needs the switch and the result time; F5 adds the rest.
-Roll.DEFAULTS = { enabled = true, linger = 10 }
+Roll.DEFAULTS = { enabled = true, linger = 10, list = "hover" }   -- list: "hover" | "always"
 
 function Roll.applyDefaults(db)
   if type(db) ~= "table" then return end

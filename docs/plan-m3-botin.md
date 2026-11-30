@@ -67,7 +67,7 @@ precio (F4) y página (F5). Al final, la run real (F6).
 |------|---------|--------|------|
 | **F0** | Diseño en el lienzo | ✅ OK del owner (2026-11-28) | LootFlujo, LootVarios, AppBotin (página «Botín (votaciones)» + «Ventana principal») |
 | **F1** | Modelo de la votación y eventos | 🔨 CÓDIGO LISTO (2026-11-30); falta la foto estática de `/qdt check m3` y la grabación real en F6 | `modules/Loot/core/Roll.lua` (puro) + `wow/Rolls.lua` (eventos, lecturas guardadas) + `/qdt check m3`; sin UI |
-| **F2** | Lista pegada a la ventana del juego + ejemplo | ⬜ PENDIENTE | LootFlujo 1 y LootVarios A; «Probar con un ejemplo» / `/qdt loot demo` |
+| **F2** | Lista pegada a la ventana del juego + ejemplo | 🔨 CÓDIGO LISTO (2026-11-30), desplegado; guion B1-B6 en §F2 | LootFlujo 1 y LootVarios A; «Probar con un ejemplo» / `/qdt loot demo` |
 | **F3** | Tras votar y al entregar | ⬜ PENDIENTE | tarjeta propia (LootFlujo 2, LootVarios B/C), línea de entregado (LootFlujo 3, LootVarios D), permanencia (`linger`), animaciones con Weave, «Ver el último resultado» + atajo |
 | **F4** | Precio, BOE y spec | ⬜ PENDIENTE | vendedor / subasta (Auctionator, TSM, Auctioneer, AuctionMaster) / nada; sin addon de subasta → vendedor |
 | **F5** | Página del módulo + ajustes | ⬜ PENDIENTE | AppBotin, `db.loot`, Restablecer, aviso con mando, entrada del sidebar, Novedades |
@@ -196,7 +196,36 @@ La grabación se queda armada para la run de F6.
   - `core/Demo.lua`: los ejemplos «one» y «many», que mueven un store propio con el modelo de
     verdad. Sus rollID son negativos.
 
-**Falta en F2:** `wow/UI.lua` (el panel) y la conexión con el resto.
+**Entregado después (2026-11-30, desplegado):**
+- `wow/UI.lua`:
+  - un pool de paneles, con movimiento `{alpha, altura}` mediante `Weave.tween`
+    (`motionBase`);
+  - el anclaje a `GroupLootFrameN` por rollID;
+  - el refresco agrupado al fotograma siguiente;
+  - la réplica del ejemplo, en colores de la paleta.
+- `/qdt loot demo [one|many|off]`.
+- Los textos en inglés y esMX.
+- El ajuste `list` (por defecto «hover») en `Roll.DEFAULTS`.
+
+**Prueba in-game (fuera de mazmorra).** Hacer antes `/reload`. Los valores son los del
+cliente en español.
+
+| Bloque | Qué mira el owner | Valor esperado | Firma |
+|--------|-------------------|----------------|-------|
+| B1 | `/qdt loot demo` → la réplica | Abajo en el centro, o sobre el sitio de la ventana del juego, aparece una caja oscura con borde dorado y la etiqueta «ejemplo» encima a la derecha. Lleva el icono de una espada, «Cruel Barb» en verde, los tres botones del juego (dado, pasar, moneda) y una barra dorada que se vacía despacio | ⬜ |
+| B2 | El panel debajo, al arrancar | Pegado al borde inferior de la réplica, del mismo ancho, entra con un fundido. Cabecera «Votos **0/5**», una línea fina y 5 filas atenuadas con reloj y «—», en este orden: Brakka, Celes, Grimtusk, Isolde, **Tú**. Los nombres y el cuadrado van en color de clase: Brakka marrón claro, Celes blanco, Grimtusk verde, Isolde rosa, Tú cian | ⬜ |
+| B3 | Los votos van llegando (≈1, 2, 3, 4,5 y 6 s) | Brakka con dado dorado y «Principal»; Isolde con moneda arena; Grimtusk con círculo tachado; Celes con moneda; Tú con dado y «Secundaria». Las filas votadas dejan de estar atenuadas. Al final, «Votos **5/5**» y el orden Brakka, Tú, Celes, Isolde, Grimtusk | ⬜ |
+| B4 | A los ≈8 s | Brakka **87** en turquesa, primero; Tú **52** en crema; los demás «—». Unos 10 s después, la réplica y el panel desaparecen | ⬜ |
+| B5 | `/qdt loot demo many` | Tres réplicas apiladas, de abajo arriba: Smelting Pants, Cruel Barb y Lavishly Jeweled Ring. Bajo cada una, una franja plegada «Votos n/5», con «· 1 Necesidad» en dorado cuando hay alguna. Con el ratón encima, la franja se despliega animada con la lista; al quitarlo, se pliega. El anillo llega a «Votos 5/5» sin Necesidad y, como el resto, se va hacia los 20 s | ⬜ |
+| B6 | `/qdt loot demo off` mientras corre | Todo desaparece al momento y no salen errores en BugSack | ⬜ |
+
+**Riesgo conocido (se mide en F6):**
+- Desplegada, la lista de un objeto tapa la ventana del juego que tiene debajo, igual que en
+  Need.
+- No sabemos cuánto espacio deja el juego entre sus ventanas, así que tampoco sabemos si la
+  franja plegada roza la siguiente. Lo dirá la geometría de `_checkM3` en la run.
+
+**Falta en F2:** solo las firmas de la prueba. El detalle de lo que se planeó:
 - El panel en sí:
   - un pool de paneles, anclados a `GroupLootFrameN` con el rollID del objeto (rollID bajo
     `pcall` + `issecretvalue`), o a la réplica en el ejemplo;

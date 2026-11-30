@@ -105,6 +105,7 @@ modules\Loot\core\Style.lua
 modules\Loot\core\View.lua
 modules\Loot\core\Demo.lua
 modules\Loot\wow\Rolls.lua
+modules\Loot\wow\UI.lua
 modules\Loot\wow\CheckM3.lua
 wow\CheckPos.lua
 wow\CheckDoor.lua

@@ -99,6 +99,7 @@ f:SetScript("OnEvent", function(_, event, arg1)
     -- Loot (plan M3): read once here like the tracker; off = no events. No UI until F2.
     ns.lootLoaded = ns.db.loot.enabled ~= false
     if ns.lootLoaded and ns.LootRolls then ns.LootRolls:Init() end
+    if ns.LootUI then ns.LootUI:Init() end   -- panels + the example (the example works with the module off)
     if ns.CheckM3 then ns.CheckM3:Init() end   -- M3 F1 probes: re-arms the recording
     ns.version = ns.resolveVersion(C_AddOns.GetAddOnMetadata(ADDON, "Version"))
     print(L.MSG_LOADED:format(ns.Brand.title(), ns.version))

@@ -135,6 +135,9 @@ files = {
             "C_LootHistory", "GetActiveLootRollIDs", "GetLootRollItemLink", "GetLootRollItemInfo",
             "GetLootRollTimeLeft", "C_Item", "GetBuildInfo", "IsInInstance", "GetInstanceInfo",
             "QuantumDungeonToolsDB", "date", "_G",
+            -- F2 panels (UI.lua): anchored under the game roll windows, never moving them
+            "UIParent", "LibStub", "hooksecurefunc", "GroupLootContainer_Update", "RAID_CLASS_COLORS",
+            "ITEM_QUALITY_COLORS",
         },
     },
 

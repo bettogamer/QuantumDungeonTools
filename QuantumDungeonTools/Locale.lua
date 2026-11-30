@@ -27,6 +27,7 @@ L.HELP_LINES   = {
   "/qdt check f1 [label | off] -- Forever probes snapshot (dev)",
   "/qdt check f2 -- widget and Craft self-test (dev)",
   "/qdt check m3 [off] -- Loot probes: records the next rolls (dev)",
+  "/qdt loot demo [one | many | off] -- Loot: example of the vote panels (dev, M3)",
 }
 
 -- Instance Tracker
@@ -129,6 +130,16 @@ L.CHECK_F1_OFF    = "check f1: data cleared, passive log OFF."
 -- /qdt check m2 (dev probes, plan M2 F1)
 L.CHECK_M3_ARMED = "check m3: %d/%d loot APIs present. Recording the next rolls (survives /reload)."
 L.CHECK_M3_OFF   = "check m3: recording OFF, data cleared."
+-- Loot (plan M3 F2): vote panels under the game's roll window.
+L.LOOT_VOTES      = "Votes"
+L.LOOT_NEED_N     = "%d Need"
+L.LOOT_YOU        = "You"
+L.LOOT_MAIN       = "Main"
+L.LOOT_OFF        = "Off"
+L.LOOT_EXAMPLE    = "example"
+L.LOOT_DEMO       = "loot example: %s ('/qdt loot demo off' to stop)."
+L.LOOT_DEMO_OFF   = "loot example stopped."
+L.LOOT_DEMO_USAGE = "usage: /qdt loot demo [one | many | off]"
 L.CHECK_M2_TOUR       = "check m2: tour started (~36 s). Watch the minimap, do not touch it."
 L.CHECK_M2_TOUR_DONE  = "check m2: tour done. Restore diffs: size %d, scale %d. Errors: %d."
 L.CHECK_M2_AB_A       = "SetSize only"
@@ -667,4 +678,14 @@ if locale == "esES" or locale == "esMX" then
     locked      = { "Bloquear posición", "El widget no se arrastra" },
   }
   L.IT_MARKER_NAMES  = { "Estrella", "Círculo", "Diamante", "Triángulo", "Luna", "Cuadrado", "Cruz", "Calavera" }
+  -- Loot (plan M3 F2)
+  L.LOOT_VOTES      = "Votos"
+  L.LOOT_NEED_N     = "%d Necesidad"
+  L.LOOT_YOU        = "Tú"
+  L.LOOT_MAIN       = "Principal"
+  L.LOOT_OFF        = "Secundaria"
+  L.LOOT_EXAMPLE    = "ejemplo"
+  L.LOOT_DEMO       = "ejemplo de botín: %s ('/qdt loot demo off' para pararlo)."
+  L.LOOT_DEMO_OFF   = "ejemplo de botín parado."
+  L.LOOT_DEMO_USAGE = "uso: /qdt loot demo [one | many | off]"
 end

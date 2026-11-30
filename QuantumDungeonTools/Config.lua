@@ -65,6 +65,14 @@ SlashCmdList.QDT = function(msg)
     ns.CheckF1:Run((msg:gsub("^check f1%s*", "")))
   elseif msg == "check m2" or msg:find("^check m2 ") then
     ns.CheckM2:Run((msg:gsub("^check m2%s*", "")))
+  elseif msg == "loot demo" or msg:find("^loot demo ") then
+    local name = msg:gsub("^loot demo%s*", "")
+    if name == "" then name = "one" end
+    if ns.LootUI:Demo(name) then
+      say(name == "off" and L.LOOT_DEMO_OFF or L.LOOT_DEMO:format(name))
+    else
+      say(L.LOOT_DEMO_USAGE)
+    end
   elseif msg == "check m3" or msg:find("^check m3 ") then
     ns.CheckM3:Run((msg:gsub("^check m3%s*", "")))
   elseif msg == "check pos" or msg:find("^check pos ") then

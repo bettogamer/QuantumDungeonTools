@@ -13,6 +13,9 @@ local C = {
   voteGreed = Base.C.sand,
   votePass = Base.C.muted,
   voteWait = Base.C.muted,
+  -- Example replica of the game window: the panel navy darkened, gold edge (palette roles only).
+  replicaBg = Base.over(Base.C.panel, { r = 0, g = 0, b = 0 }, 0.45),
+  replicaEdge = rgba(HEX.gold, 0.35),
 }
 
 -- Canvas px (scaled by Base.GEO in Style.extend).
@@ -29,6 +32,9 @@ local SIZE = {
   classBox = 12,      -- class color square
   maxRows = 10,       -- dungeon groups are 5; anything past this is cut (no scroll in v1)
   stackGap = 4,       -- between the panels of the example stack
+  headH = 29,         -- header: 7 + 15 line + 7
+  stripH = 27,        -- folded strip: 6 + 15 line + 6
+  rowH = 22,          -- row: 3 + 16 line + 3
 }
 
 -- Solid panels: no outline (owner rule), BettoGeo medium minimum.
@@ -42,6 +48,12 @@ local FONT = {
 
 local S = Base.extend({ C = C, SIZE = SIZE, FONT = FONT })
 ns.LootStyle = S
+
+-- Example replica of the game's roll window (docs/34: third-party geometry, not measured by us).
+-- The game's own UI units: NOT scaled by GEO, so it is not in SIZE.
+S.REPLICA = { w = 277, h = 67, icon = 34, iconX = 10, iconY = -11, nameX = 60, nameY = -15, nameW = 125,
+  button = 32, needX = 202, needY = -7, passX = 240, passY = -5, greedX = 202, greedY = -34,
+  barW = 190, barH = 8 }
 
 -- Vote -> Lucide icon (Craft atlas) and color.
 S.VOTE_ICON = { need = "dice-3", greed = "circle-dot", pass = "ban", wait = "clock" }
