@@ -142,7 +142,7 @@ con puntero a su entrada:
 
 - **Historial por versión** → `CHANGELOG.md` (se actualiza en el commit de la feature, no en el
   de release).
-- <!-- nivel M+ -->**Hito en curso** (fases, decisiones del owner, gotchas) → `docs/plan-m1-instance-tracker.md` (contexto de origen y diseño: `docs/00-contexto-sesion-origen.md`).
+- <!-- nivel M+ -->**Hito en curso** (fases, decisiones del owner, gotchas) → `docs/plan-m3-botin.md` (M3 Botín; M1: `docs/plan-m1-instance-tracker.md`) (contexto de origen y diseño: `docs/00-contexto-sesion-origen.md`).
 - <!-- nivel M+ -->**Decisiones arquitectónicas** → `docs/adr/`.
 - **Publicación** → `docs/curseforge/` (ficha, checklist, textos en inglés). Licencia: All Rights Reserved (`LICENSE`).
 - **Deuda declarada** (conformidad 2026-11-15, `docs/20-conformidad-beta1.md`): sin ADR en

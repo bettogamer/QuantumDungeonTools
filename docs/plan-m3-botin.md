@@ -1,0 +1,238 @@
+# Plan M3 — Botín (votaciones Necesidad / Codicia)
+
+> Hito M3. Tercer módulo de QDT. Cuando cae un objeto y hay que votar, el módulo cuelga debajo
+> de la ventana de votar del juego la lista de quién votó qué, con sus tiradas. Al votar, una
+> tarjeta propia toma el relevo. Al entregarse el objeto queda una línea con el ganador.
+> **No mueve ni toca las ventanas del juego** (Need sí lo hace). Deja fuera el % de mejora, el
+> libro propio y todo lo de la lista «Fuera» de §Fases. **Una sesión por fase.** Este doc es el
+> registro vivo: el estado real del hito vive AQUÍ.
+
+## Contexto
+
+M1 (Instance Tracker) y M2 (Minimap Lens) están en beta para la guild (`0.2.0-beta.1`, con tag).
+El módulo de botín sale del estudio del addon **Need** (PXY 0.9.12), tomado como referencia y
+**sin copiar código**, porque no tiene licencia:
+- `docs/31-need-logica.md`: eventos, `C_LootHistory`, estados de voto, precio y secret values.
+- `docs/32-need-ui.md`: cómo se cuelga de `GroupLootContainer` y cómo es la lista.
+- `docs/33-need-features-secundarias.md`: qué entra en la v1. En su §«Estado y decisiones del
+  owner (2026-11-28)» está el alcance aceptado.
+
+El diseño está **aprobado por el owner (2026-11-28)**. Lienzo:
+https://claude.ai/artifact/QCFDYZLH1HU8Mj72a3VAXy. Los artboards se leen con
+`Artifact read` + `path: project/<nombre>.dc.html`:
+- **LootFlujo**: el ciclo de un objeto en tres columnas.
+  1. Aún no has votado: la ventana del juego, y debajo nuestro panel con «Votos 3/5», el
+     precio y una fila por jugador.
+  2. Ya votaste: el juego cierra su ventana y aparece nuestra tarjeta. Lleva icono, nombre,
+     «Tu voto: Necesidad», precio, tiempo restante, una barra de tiempo, «Votos 4/5 · falta 1»
+     y la lista.
+  3. Entregado: una línea por objeto, con ✓, el ganador en color de clase y su tirada, o
+     «Todos pasaron». Si el objeto es tuyo, el borde va resaltado.
+- **LootVarios**: varios objetos a la vez.
+  - A: sin votar, la franja va plegada («Votos 2/5 · 1 Necesidad», precio).
+  - B: ya votaste y tienes el ratón encima, así que la lista se despliega, con BOE.
+  - C: ya votaste y el ratón no está encima, así que va plegada (tu voto y «Votos 5/5»).
+  - D: líneas de objetos entregados.
+  - Botón «Ver el último resultado».
+- **AppBotin**: la página del módulo en la ventana principal. Tiene:
+  - la tarjeta MÓDULO: switch, `/qdt loot`, «Ver el último resultado» y «Probar con un
+    ejemplo»;
+  - el grupo «Qué enseña y cuánto dura», con seis ajustes en dos columnas;
+  - el grupo PRECIO, con radios Vendedor / Subasta / No mostrar y la línea del addon detectado;
+  - un pie con el atajo sin tecla y «Restablecer el módulo».
+
+En las filas, el icono de voto va en la columna fija de la izquierda: dado = Necesidad,
+moneda = Codicia, círculo tachado = Pasar, reloj = aún eligiendo (atenuado al 55 %). La tirada
+sale como «—» hasta que el juego la revela. Cada jugador lleva un cuadro con el color de su
+clase, y la spec («Principal» / «Secundaria») acompaña a cada Necesidad.
+
+El owner dio por buena la mecánica de detección de Need, así que **no hay fase de sondas
+previa**:
+- `START_LOOT_ROLL` más `C_LootHistory` / `LOOT_HISTORY_UPDATE_DROP`;
+- `CANCEL_LOOT_ROLL` / `CANCEL_ALL_LOOT_ROLLS`;
+- `GetActiveLootRollIDs()` en `PLAYER_ENTERING_WORLD`, para recuperar las tiradas abiertas
+  tras un `/reload`.
+
+Aun así, F1 trae una autoprueba (`/qdt check m3`) que guarda lo que llega en una tirada real.
+Así, la run en mazmorra confirma los datos sin que el owner tenga que mirar campo por campo.
+
+Orden de las fases: primero datos sin UI (F1). Después la lista con su ejemplo (F2), porque
+permite probar la parte visual **fuera de mazmorra**: una tirada real solo ocurre en grupo, y
+las pruebas de mazmorra se juntan en una sola run. Luego van las capas: tras votar (F3),
+precio (F4) y página (F5). Al final, la run real (F6).
+
+## Fases
+
+| Fase | Feature | Estado | Nota |
+|------|---------|--------|------|
+| **F0** | Diseño en el lienzo | ✅ OK del owner (2026-11-28) | LootFlujo, LootVarios, AppBotin (página «Botín (votaciones)» + «Ventana principal») |
+| **F1** | Modelo de la votación y eventos | ⬜ PENDIENTE | `modules/Loot/core/Roll.lua` (puro) + `wow/Rolls.lua` (eventos, lecturas guardadas) + `/qdt check m3`; sin UI |
+| **F2** | Lista pegada a la ventana del juego + ejemplo | ⬜ PENDIENTE | LootFlujo 1 y LootVarios A; «Probar con un ejemplo» / `/qdt loot demo` |
+| **F3** | Tras votar y al entregar | ⬜ PENDIENTE | tarjeta propia (LootFlujo 2, LootVarios B/C), línea de entregado (LootFlujo 3, LootVarios D), permanencia (`linger`), animaciones con Weave, «Ver el último resultado» + atajo |
+| **F4** | Precio, BOE y spec | ⬜ PENDIENTE | vendedor / subasta (Auctionator, TSM, Auctioneer, AuctionMaster) / nada; sin addon de subasta → vendedor |
+| **F5** | Página del módulo + ajustes | ⬜ PENDIENTE | AppBotin, `db.loot`, Restablecer, aviso con mando, entrada del sidebar, Novedades |
+| **F6** | Run en mazmorra | ⬜ PENDIENTE | verificación real agrupada (con los restos de M1/M2 si siguen abiertos) |
+
+> **Fuera de este hito** (decidido por el owner el 2026-11-28; anotado aquí para no
+> re-litigarlo cada sesión):
+> - **% de mejora**.
+> - **Aspecto, posición o tamaño de la ventana del juego**: QDT no la mueve. Por eso caen
+>   `look`, `spot`, `size`, `opens` y `rightMin` de Need.
+> - **Efectos `fun`** (el 100 y el 1).
+> - **Filtro del chat** y **compartir en el chat**: después.
+> - **Libro / historial propio**: el botín por jefe irá al detalle del Historial en la v1.1.
+> - **Contador de victorias** y **ocultar en combate**: después.
+> - **Navegación con mando**: solo se detecta el mando y se avisa.
+
+---
+
+## F1 — Modelo de la votación y eventos
+
+**Alcance:** datos y nada de UI. El módulo vive en `modules/Loot/{core,wow}/` (el código va en
+inglés). Se añaden sus líneas al `.toc`, su bloque en `.luacheckrc` y el arranque en
+`wow/Bootstrap.lua`.
+
+- `core/Roll.lua` (puro, con tests):
+  - **El modelo de un objeto en votación.**
+    - Clave: `rollID`. Se enlaza con el history por `(encounterID, lootListKey)`.
+    - Si el history llega antes, el enlace se hace con el drop abierto y sin enlazar que
+      tenga el mismo itemID; si hay varios, el más antiguo.
+  - **Las filas.** Cada una lleva nombre, clase, voto, spec, tirada, ganador y si eres tú.
+    - Los estados de `Enum.EncounterLootDropRollState` se traducen a estos votos: Need
+      principal o secundaria → Necesidad con spec; Transmog → Necesidad, sin icono aparte
+      (punto abierto 4); Greed → Codicia; Pass → Pasar; cualquier otro → eligiendo.
+  - **El orden de las filas:**
+    - primero el ganador;
+    - luego Necesidad (principal antes que secundaria), Codicia, Pasar y los que aún eligen;
+    - dentro de cada grupo, por tirada de mayor a menor y después por nombre.
+  - **El resumen:** «Votos n/total», «falta k», «1 Necesidad», el ganador y «Todos pasaron».
+  - **El fin del objeto:** hay ganador o todos pasaron. A partir de ahí cuenta la permanencia;
+    un objeto sin terminar se descarta a los 300 s.
+  - **«Tú»:** sale del `isSelf` del history, nunca de comparar nombres. En Forever, `UnitName`
+    del grupo puede llegar oculto, y los nombres llevan nombre y apellido.
+- `wow/Rolls.lua`:
+  - Registra `START_LOOT_ROLL`, `CANCEL_LOOT_ROLL`, `CANCEL_ALL_LOOT_ROLLS`,
+    `LOOT_HISTORY_UPDATE_DROP` y `PLAYER_ENTERING_WORLD`, cada uno con `pcall`.
+  - En `PLAYER_ENTERING_WORLD` recupera las tiradas abiertas con `GetActiveLootRollIDs()`.
+  - **Toda lectura pasa por un único `read()`**, con `issecretvalue` primero y `pcall` como
+    segunda red. Un campo secreto se trata como «no hay dato»; nunca rompe la fila.
+  - Lee el objeto con `C_Item.GetItemInfo`, no con `GetItemInfo`, que en Forever ya no existe.
+- `wow/CheckM3.lua` (`/qdt check m3`):
+  - Arma la grabación. En la siguiente tirada real vuelca a `QuantumDungeonToolsDB._checkM3`
+    lo que llega de cada API y de cada campo: si es público, si es secreto o si no llega.
+  - Guarda también una traza circular de eventos (80 entradas) para depurar tras `/reload`.
+  - El agente lo lee con un reductor (`scripts/read-check-m3.lua`).
+
+**Verificación:** tests de `core/Roll.lua` (orden, resumen, enlace, fin, «tú»), luac,
+luacheck y taintlint. Nada que firmar in-game en esta fase; la autoprueba se recoge en F6.
+
+## F2 — Lista pegada a la ventana del juego + ejemplo
+
+**Alcance:**
+- **El panel (LootFlujo 1).**
+  - Es un marco propio **anclado** a `GroupLootFrameN`. Nunca se llama a `SetPoint`,
+    `SetScale` ni `Hide` sobre las ventanas del juego.
+  - Se refresca con post-hooks: `hooksecurefunc("GroupLootContainer_Update")` y `OnShow` de
+    cada ventana.
+  - Contenido: cabecera «Votos n/total» con el precio a la derecha (el valor llega en F4; en
+    F2 la cabecera reserva el hueco) y una fila por jugador.
+- **Varios objetos (LootVarios A).** Cada ventana del juego lleva su franja. Va plegada en una
+  línea y se despliega según el ajuste «Lista de votos».
+- **Si `GroupLootContainer` o `rollFrames` no existen**, el panel no se pinta y no hay error.
+  Pasa, por ejemplo, con la UI de mando.
+- **«Probar con un ejemplo» / `/qdt loot demo`.**
+  - Un grupo de 5 inventado con los nombres del lienzo (Brakka, Isolde, Grimtusk, Tú, Celes).
+  - Los votos y las tiradas van llegando poco a poco.
+  - Hay un caso con varios objetos.
+  - Como no se puede abrir una ventana del juego de verdad, el ejemplo pinta un **sustituto**
+    marcado como ejemplo (punto abierto 1).
+
+**Prueba in-game:** fuera de mazmorra, con el ejemplo. El guion se escribe aquí al desplegar.
+
+## F3 — Tras votar y al entregar
+
+**Alcance:**
+- **La tarjeta propia (LootFlujo 2, LootVarios B/C).**
+  - Ocupa el hueco de la ventana del juego cuando esta se cierra al votar.
+  - Lleva: «Tu voto», precio, tiempo restante con su barra, «Votos n/total · falta k» y la
+    lista.
+  - Plegada o desplegada con el ratón, según el ajuste.
+- **La línea de entregado (LootFlujo 3, LootVarios D).** Lleva ✓, el ganador en color de clase
+  y su tirada, o «Todos pasaron». Si el objeto es tuyo, el borde va resaltado. Se queda el
+  tiempo de «Mostrar el resultado» (10 s por defecto) y después se desvanece.
+- **Animaciones con `Weave.tween`** al entrar y al salir (regla del proyecto); no se usa
+  `OnUpdate` a mano para eso. Las notas de animación están en el lienzo.
+- **Shift-clic** sobre el objeto lo enlaza en el chat. El **tooltip** del objeto va bajo
+  `pcall`.
+- **«Ver el último resultado».** Vuelve a mostrar las últimas líneas de entregado, solo de la
+  run actual y solo en memoria.
+  - Se lanza desde el botón de la página, desde `/qdt loot last` y desde el atajo `QDT_LOOT_LAST`
+    de `Bindings.xml`, que va sin tecla por defecto como el de Lens.
+
+## F4 — Precio, BOE y spec
+
+**Alcance:**
+- **El precio, según el ajuste:**
+  - **Vendedor**: precio de venta al mercader, sacado de `C_Item.GetItemInfo`.
+  - **Subasta**: se lee de la API pública del primer addon que responda, en este orden:
+    Auctionator, TSM, Auctioneer y AuctionMaster. Se muestra la antigüedad del dato cuando el
+    addon la da. Sin ningún addon de subasta, se cae a vendedor.
+  - **No mostrar.**
+  - El precio se guarda en caché por enlace del objeto. Ningún addon es dependencia dura:
+    `## OptionalDeps` y una comprobación en tiempo de ejecución. Hay que añadirlos a la tabla
+    de integraciones de AGENTS.md §4 en el mismo commit.
+- **Monedas con icono**, según la memoria de estilo de widgets.
+- **La etiqueta BOE** viene del `bindType` (2 = BoE). Si el objeto aún no ha cargado, se usa el
+  `bindOnPickUp` de `GetLootRollItemInfo`.
+- **La spec principal / secundaria** junto a cada Necesidad, con un ajuste para quitarla.
+
+## F5 — Página del módulo + ajustes
+
+**Alcance:**
+- **La página AppBotin**, con todo lo descrito en §Contexto.
+- **`db.loot`**, con campos aditivos: los que faltan toman su valor por defecto, así que
+  **no se sube `DB_VERSION`**. Valores por defecto según el lienzo:
+  - módulo encendido;
+  - «Después de votar» → se queda en su sitio;
+  - «Mostrar el resultado» → 10 s;
+  - «Lista de votos» → se despliega con el ratón;
+  - spec activada;
+  - BOE activada;
+  - «Solo en grupo de mazmorra» desactivado;
+  - precio → Vendedor.
+- **«Restablecer el módulo»**, con confirmación.
+- **Aviso con mando**: si `IsGamepadUIEnabled()`, se avisa una vez de que con mando la lista
+  no se muestra.
+- **«Botín»** en el sidebar (sección MAZMORRAS) y su tarjeta en Inicio, igual que Lens.
+- **Novedades**, CHANGELOG y textos en inglés y esMX.
+
+## F6 — Run en mazmorra
+
+**Alcance:** una run en grupo con tiradas reales. Se lee `_checkM3` con el reductor y el owner
+firma la parte visual. Las pruebas de mazmorra van todas juntas, según la memoria de pruebas
+agrupadas; si M1 o M2 aún tienen restos abiertos, van en la misma run. Si la autoprueba
+muestra que el history no da tiradas o nombres públicos, se reabre el punto abierto 3.
+
+**Gotchas in-game:** _(se rellenan al probar)._
+
+## Puntos abiertos
+
+| # | Punto | Quién decide | Recomendación | Estado |
+|---|-------|--------------|---------------|--------|
+| 1 | El ejemplo no puede abrir una ventana del juego de verdad: ¿pinta un sustituto? | **owner** | Sí: una réplica plana con la etiqueta «ejemplo», en el sitio donde saldría la del juego. Sin ella, el ejemplo enseñaría la lista flotando sola | ⬜ |
+| 2 | Opciones de los tres desplegables de AppBotin | **owner** | «Después de votar»: *Se queda en su sitio* / *Solo la línea* / *Desaparece*. «Mostrar el resultado»: *5 / 10 / 20 / 30 s*. «Lista de votos»: *Se despliega con el ratón* / *Siempre desplegada* | ⬜ |
+| 3 | ¿Respaldo leyendo el chat (`CHAT_MSG_LOOT`) si el history no trae datos? | agente | v1 sin respaldo; solo si `_checkM3` en F6 muestra huecos. El chat puede llegar secreto en 12.1 | ⬜ |
+| 4 | El voto Transmog | agente | Se cuenta como Necesidad, sin icono propio (el lienzo no lo dibuja) | ⬜ |
+| 5 | Versión y visibilidad mientras se desarrolla | **owner** | Desarrollo en `main`; «Botín» no aparece en el sidebar hasta F5; se publica como `0.3.0-beta.1` al cerrar F6 | ⬜ |
+
+## Checklist de cierre del hito
+
+- [ ] **CI en verde Y corriendo los tests**: el glob de `ci.yml` cubre `tests/modules/Loot/`.
+- [ ] **Ejemplo + `deploy-local` hechos ANTES de pedir la prueba in-game**; `/qdt check m3` leído.
+- [ ] `/check-conformance` corrido y sus hallazgos arreglados o declarados deuda.
+- [ ] **Poda de AGENTS.md** (≤ 150 líneas): línea de estado, mapa §3 con `modules/Loot/` e
+      integraciones opcionales en §4.
+- [ ] Memoria del agente podada.
+- [ ] UI pasada por `ui-critic` antes de cerrar.
+- [ ] **`Siguiente: <qué + ruta>` escrito AQUÍ** antes de proponer cortar la sesión.
+- [ ] Release: ritual de doc 04 §Release.
