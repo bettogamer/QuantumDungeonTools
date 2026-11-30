@@ -219,11 +219,13 @@ muestra que el history no da tiradas o nombres públicos, se reabre el punto abi
 
 | # | Punto | Quién decide | Recomendación | Estado |
 |---|-------|--------------|---------------|--------|
-| 1 | El ejemplo no puede abrir una ventana del juego de verdad: ¿pinta un sustituto? | **owner** | Sí: una réplica plana con la etiqueta «ejemplo», en el sitio donde saldría la del juego. Sin ella, el ejemplo enseñaría la lista flotando sola | ⬜ |
-| 2 | Opciones de los tres desplegables de AppBotin | **owner** | «Después de votar»: *Se queda en su sitio* / *Solo la línea* / *Desaparece*. «Mostrar el resultado»: *5 / 10 / 20 / 30 s*. «Lista de votos»: *Se despliega con el ratón* / *Siempre desplegada* | ⬜ |
+| 1 | El ejemplo no puede abrir una ventana del juego de verdad: ¿pinta un sustituto? | **owner** | Sí: una réplica plana con la etiqueta «ejemplo», en el sitio donde saldría la del juego. Sin ella, el ejemplo enseñaría la lista flotando sola | ✅ owner 2026-11-30: réplica de ejemplo; **antes de dibujarla, mirar cómo la redibuja EllesmereUI** (`addon-scout` sobre su skin de `GroupLootFrame` en `related-addons/` o AddOns, informe a `docs/34-eui-ventana-loot.md`): primer paso de F2 |
+| 2 | Opciones de los tres desplegables de AppBotin | **owner** | «Después de votar»: *Se queda en su sitio* / *Solo la línea* / *Desaparece*. «Mostrar el resultado»: *5 / 10 / 20 / 30 s*. «Lista de votos»: *Se despliega con el ratón* / *Siempre desplegada* | ✅ owner 2026-11-30: las propuestas |
 | 3 | ¿Respaldo leyendo el chat (`CHAT_MSG_LOOT`) si el history no trae datos? | agente | v1 sin respaldo; solo si `_checkM3` en F6 muestra huecos. El chat puede llegar secreto en 12.1 | ⬜ |
 | 4 | El voto Transmog | agente | Se cuenta como Necesidad, sin icono propio (el lienzo no lo dibuja) | ⬜ |
-| 5 | Versión y visibilidad mientras se desarrolla | **owner** | Desarrollo en `main`; «Botín» no aparece en el sidebar hasta F5; se publica como `0.3.0-beta.1` al cerrar F6 | ⬜ |
+| 5 | Versión y visibilidad mientras se desarrolla | **owner** | Desarrollo en `main`; «Botín» no aparece en el sidebar hasta F5; se publica como `0.3.0-beta.1` al cerrar F6 | ✅ owner 2026-11-30: la recomendación |
+
+**Siguiente:** F1 en sesión nueva (cargar `AGENTS.md` + este plan + `docs/31-need-logica.md` §2 y §6).
 
 ## Checklist de cierre del hito
 
