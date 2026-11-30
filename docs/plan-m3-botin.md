@@ -66,7 +66,7 @@ precio (F4) y página (F5). Al final, la run real (F6).
 | Fase | Feature | Estado | Nota |
 |------|---------|--------|------|
 | **F0** | Diseño en el lienzo | ✅ OK del owner (2026-11-28) | LootFlujo, LootVarios, AppBotin (página «Botín (votaciones)» + «Ventana principal») |
-| **F1** | Modelo de la votación y eventos | ⬜ PENDIENTE | `modules/Loot/core/Roll.lua` (puro) + `wow/Rolls.lua` (eventos, lecturas guardadas) + `/qdt check m3`; sin UI |
+| **F1** | Modelo de la votación y eventos | 🔨 CÓDIGO LISTO (2026-11-30); falta la foto estática de `/qdt check m3` y la grabación real en F6 | `modules/Loot/core/Roll.lua` (puro) + `wow/Rolls.lua` (eventos, lecturas guardadas) + `/qdt check m3`; sin UI |
 | **F2** | Lista pegada a la ventana del juego + ejemplo | ⬜ PENDIENTE | LootFlujo 1 y LootVarios A; «Probar con un ejemplo» / `/qdt loot demo` |
 | **F3** | Tras votar y al entregar | ⬜ PENDIENTE | tarjeta propia (LootFlujo 2, LootVarios B/C), línea de entregado (LootFlujo 3, LootVarios D), permanencia (`linger`), animaciones con Weave, «Ver el último resultado» + atajo |
 | **F4** | Precio, BOE y spec | ⬜ PENDIENTE | vendedor / subasta (Auctionator, TSM, Auctioneer, AuctionMaster) / nada; sin addon de subasta → vendedor |
@@ -125,6 +125,35 @@ inglés). Se añaden sus líneas al `.toc`, su bloque en `.luacheckrc` y el arra
 
 **Verificación:** tests de `core/Roll.lua` (orden, resumen, enlace, fin, «tú»), luac,
 luacheck y taintlint. Nada que firmar in-game en esta fase; la autoprueba se recoge en F6.
+
+**Entregado (2026-11-30, sin versión: el módulo no tiene UI):**
+- `modules/Loot/core/Roll.lua`:
+  - el modelo, con el detector de secretos inyectado (`Roll.setSecretDetector`);
+  - `Roll.DEFAULTS` = `{ enabled = true, linger = 10 }`, en `db.loot` (campos aditivos).
+- `modules/Loot/wow/Rolls.lua`:
+  - registra los eventos y avisa a quien se suscriba con `LootRolls:OnChange(fn)`, que es por
+    donde se enganchará la UI de F2;
+  - un ticker de 1 s, vivo solo mientras haya objetos o entradas pendientes.
+- `modules/Loot/wow/CheckM3.lua` + `scripts/read-check-m3.lua`:
+  - una foto estática al lanzarlo (APIs, `Enum`, separador de apellido,
+    `GroupLootContainer` / `GroupLootFrameN`, mando);
+  - grabación de las tiradas reales: cada campo del history marcado como público, SECRET o
+    nil, la geometría de las ventanas del juego (`GetPoint` y `GetCenter` bajo `pcall`) y lo
+    que entiende el modelo;
+  - las primeras líneas de `CHAT_MSG_LOOT`, para decidir el punto abierto 3.
+- Arranque en `wow/Bootstrap.lua`. Sigue el patrón de `itLoaded`: se lee una vez al iniciar
+  sesión, y con el módulo apagado no se registran eventos.
+- Tests: `tests/modules/Loot/Roll_spec.lua` (núcleo) y `Rolls_spec.lua` (eventos → modelo).
+  Resultado: 294 ok, luacheck limpio y taintlint con 0 avisos.
+
+**Autoprueba fuera de mazmorra (opcional, 1 min):**
+1. `/reload`.
+2. `/qdt check m3`. El chat debe decir «check m3: 11/11 loot APIs present»; si sale un número
+   menor, falta alguna API, y el reductor dice cuál.
+3. `/reload`, para que se guarde.
+4. El agente lo lee con `lua scripts/read-check-m3.lua`.
+
+La grabación se queda armada para la run de F6.
 
 ## F2 — Lista pegada a la ventana del juego + ejemplo
 

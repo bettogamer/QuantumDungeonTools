@@ -65,6 +65,8 @@ SlashCmdList.QDT = function(msg)
     ns.CheckF1:Run((msg:gsub("^check f1%s*", "")))
   elseif msg == "check m2" or msg:find("^check m2 ") then
     ns.CheckM2:Run((msg:gsub("^check m2%s*", "")))
+  elseif msg == "check m3" or msg:find("^check m3 ") then
+    ns.CheckM3:Run((msg:gsub("^check m3%s*", "")))
   elseif msg == "check pos" or msg:find("^check pos ") then
     ns.CheckPos:Run((msg:gsub("^check pos%s*", "")))
   elseif msg == "check door" or msg:find("^check door ") then

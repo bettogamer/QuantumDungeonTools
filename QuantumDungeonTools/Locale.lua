@@ -26,6 +26,7 @@ L.HELP_LINES   = {
   "/qdt info -- version",
   "/qdt check f1 [label | off] -- Forever probes snapshot (dev)",
   "/qdt check f2 -- widget and Craft self-test (dev)",
+  "/qdt check m3 [off] -- Loot probes: records the next rolls (dev)",
 }
 
 -- Instance Tracker
@@ -126,6 +127,8 @@ L.CHECK_F1_ARMED  = "passive log ON (survives /reload). '/qdt check f1 off' clea
 L.CHECK_F1_OFF    = "check f1: data cleared, passive log OFF."
 
 -- /qdt check m2 (dev probes, plan M2 F1)
+L.CHECK_M3_ARMED = "check m3: %d/%d loot APIs present. Recording the next rolls (survives /reload)."
+L.CHECK_M3_OFF   = "check m3: recording OFF, data cleared."
 L.CHECK_M2_TOUR       = "check m2: tour started (~36 s). Watch the minimap, do not touch it."
 L.CHECK_M2_TOUR_DONE  = "check m2: tour done. Restore diffs: size %d, scale %d. Errors: %d."
 L.CHECK_M2_AB_A       = "SetSize only"

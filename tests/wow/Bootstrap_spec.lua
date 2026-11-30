@@ -11,6 +11,7 @@ local function loadAddon()
   wow.loadModule("QuantumDungeonTools/modules/InstanceTracker/core/Settings.lua", "QuantumDungeonTools", ns)
   wow.loadModule("QuantumDungeonTools/core/Style.lua", "QuantumDungeonTools", ns)
   wow.loadModule("QuantumDungeonTools/modules/MinimapLens/core/Lens.lua", "QuantumDungeonTools", ns)
+  wow.loadModule("QuantumDungeonTools/modules/Loot/core/Roll.lua", "QuantumDungeonTools", ns)
   wow.loadModule("QuantumDungeonTools/wow/Bootstrap.lua", "QuantumDungeonTools", ns)
   return ns, wow._frames[1]
 end
@@ -24,6 +25,8 @@ describe("Bootstrap (capa wow/)", function()
     assert_eq(#ns.db.instanceTracker.history, 0, "historial vacío")
     assert_eq(ns.db.minimapLens.size, 2.6, "Minimap Lens: tamaño por defecto")
     assert_eq(ns.db.minimapLens.opacity, 1.0, "Minimap Lens: opacidad por defecto")
+    assert_eq(ns.db.loot.enabled, true, "Botín: encendido por defecto")
+    assert_eq(ns.db.loot.linger, 10, "Botín: resultado 10 s por defecto")
   end)
 
   it("no pisa los ajustes guardados del usuario", function()

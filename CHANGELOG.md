@@ -4,6 +4,12 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 
 ## [Unreleased]
 
+### Añadido
+
+- **Botín (en desarrollo, todavía sin ventana):** el módulo ya lee las votaciones de Necesidad y
+  Codicia del juego (quién votó qué, las tiradas y el ganador). Para probarlo en una run:
+  `/qdt check m3` graba las próximas tiradas.
+
 ## [0.2.0-beta.1] - 2026-11-21
 
 ### Cambiado

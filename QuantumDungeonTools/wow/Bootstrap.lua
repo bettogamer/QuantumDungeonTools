@@ -49,6 +49,9 @@ function ns.InitDB()
   -- Module: Minimap Lens (plan M2 F2): size, opacity (+ pos, saved zoom); additive.
   db.minimapLens = db.minimapLens or {}
   ns.MinimapLens.applyDefaults(db.minimapLens)
+  -- Module: Loot (plan M3 F1): switch + result time; additive (F5 adds the rest).
+  db.loot = db.loot or {}
+  ns.LootRoll.applyDefaults(db.loot)
 
   ns.db = db
 end
@@ -93,6 +96,10 @@ f:SetScript("OnEvent", function(_, event, arg1)
     if ns.MinimapLensUI then ns.MinimapLensUI:Init() end   -- puts back a zoom left by a crash
     if ns.MinimapLensTriggers then ns.MinimapLensTriggers:Init() end   -- magnifier, auto-close
     if ns.CheckM2 then ns.CheckM2:Init() end   -- M2 F1 probes: re-arms if the probe lens was on
+    -- Loot (plan M3): read once here like the tracker; off = no events. No UI until F2.
+    ns.lootLoaded = ns.db.loot.enabled ~= false
+    if ns.lootLoaded and ns.LootRolls then ns.LootRolls:Init() end
+    if ns.CheckM3 then ns.CheckM3:Init() end   -- M3 F1 probes: re-arms the recording
     ns.version = ns.resolveVersion(C_AddOns.GetAddOnMetadata(ADDON, "Version"))
     print(L.MSG_LOADED:format(ns.Brand.title(), ns.version))
   end

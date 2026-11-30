@@ -124,6 +124,20 @@ files = {
         },
     },
 
+    -- Loot (plan M3). core/ is pure (F1: the vote model, core/Roll.lua).
+    ["QuantumDungeonTools/modules/Loot/core/"] = {
+        globals = {},
+    },
+    -- F1: roll events + C_LootHistory (Rolls.lua) and the probes (CheckM3.lua, read-only).
+    ["QuantumDungeonTools/modules/Loot/wow/"] = {
+        globals = {
+            "CreateFrame", "C_Timer", "GetTime", "geterrorhandler", "Enum", "Constants",
+            "C_LootHistory", "GetActiveLootRollIDs", "GetLootRollItemLink", "GetLootRollItemInfo",
+            "GetLootRollTimeLeft", "C_Item", "GetBuildInfo", "IsInInstance", "GetInstanceInfo",
+            "QuantumDungeonToolsDB", "date", "_G",
+        },
+    },
+
     -- Locale.lua and Config.lua touch little of the game; each gets its own narrow scope.
     ["QuantumDungeonTools/Locale.lua"] = {
         globals = { "GetLocale" },
