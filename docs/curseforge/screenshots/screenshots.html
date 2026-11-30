@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>QDT CurseForge Shots</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<!--
+  Composiciones para la pestaña Images de CurseForge.
+  Abrir con ?s=1 … ?s=4 (sin parámetro: la 1). La 4 es Minimap Lens. Lienzo fijo 1600x900.
+  Render a PNG: powershell -File docs/curseforge/screenshots/render.ps1
+  Las coordenadas de "target" están en píxeles de la captura ORIGINAL (raw/*.png).
+-->
+<style>
+  :root {
+    --bg0: #070d16; --bg1: #0e1a2a; --ink: #e9eef5; --muted: #8fa1b6;
+    --gold: #f0b542; --cyan: #3fc6ee; --red: #ff5f4f; --line: rgba(255,255,255,.12);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1600px; height: 900px; overflow: hidden; background: var(--bg0); }
+  body { font-family: Inter, "Segoe UI", system-ui, sans-serif; color: var(--ink); }
+
+  .stage {
+    position: relative; width: 1600px; height: 900px; overflow: hidden;
+    background:
+      radial-gradient(900px 520px at 50% 58%, rgba(63,198,238,.13), transparent 70%),
+      radial-gradient(700px 400px at 85% 0%, rgba(240,181,66,.10), transparent 70%),
+      linear-gradient(180deg, var(--bg1), var(--bg0));
+  }
+  .stage::before { /* rejilla sutil */
+    content: ""; position: absolute; inset: 0; opacity: .5;
+    background-image: linear-gradient(var(--line) 1px, transparent 1px),
+                      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse at 50% 55%, #000 0%, transparent 70%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 55%, #000 0%, transparent 70%);
+  }
+
+  header { position: absolute; top: 44px; left: 0; right: 0; text-align: center; }
+  .eyebrow { font-size: 15px; font-weight: 600; letter-spacing: .32em; color: var(--gold); text-transform: uppercase; }
+  h1 { margin-top: 10px; font-size: 46px; font-weight: 800; letter-spacing: -.02em; }
+  h1 em { font-style: normal; color: var(--cyan); }
+  .sub { margin-top: 8px; font-size: 19px; color: var(--muted); }
+
+  .shot {
+    position: absolute; border-radius: 14px; padding: 0;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 0 60px rgba(63,198,238,.18), 0 30px 80px rgba(0,0,0,.6);
+    overflow: hidden; background: #0b1622;
+  }
+  .shot img { display: block; width: 100%; height: 100%; image-rendering: auto; }
+
+  svg.wires { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+
+  .card {
+    position: absolute; width: 360px; padding: 16px 18px 16px 20px;
+    background: rgba(12,22,35,.86); border: 1px solid rgba(255,255,255,.10);
+    border-left: 4px solid var(--c); border-radius: 10px;
+    box-shadow: 0 14px 34px rgba(0,0,0,.45);
+  }
+  .card.r { border-left: 1px solid rgba(255,255,255,.10); border-right: 4px solid var(--c); }
+  .card h3 { font-size: 20px; font-weight: 700; color: var(--c); letter-spacing: -.01em; }
+  .card p { margin-top: 6px; font-size: 16px; line-height: 1.45; color: #c9d4e1; }
+  .num {
+    position: absolute; top: -12px; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--c); color: #08111c; font-size: 14px; font-weight: 800;
+    display: grid; place-items: center;
+  }
+  .card .num { left: -14px; } .card.r .num { left: auto; right: -14px; }
+
+  footer {
+    position: absolute; left: 48px; right: 48px; bottom: 26px;
+    display: flex; justify-content: space-between; font-size: 15px; color: var(--muted);
+  }
+  footer b { color: var(--ink); font-weight: 600; }
+  .pill { padding: 3px 10px; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <header>
+    <div class="eyebrow" id="eyebrow"></div>
+    <h1 id="title"></h1>
+    <div class="sub" id="sub"></div>
+  </header>
+  <div class="shot" id="shot"><img id="img" alt=""></div>
+  <svg class="wires" id="wires"></svg>
+  <footer>
+    <span><b>Quantum Dungeon Tools</b> · <span id="module">Instance Tracker</span></span>
+    <span class="pill">WoW Forever · 1.60</span>
+  </footer>
+</div>
+
+<script>
+const C = { gold: "#f0b542", cyan: "#3fc6ee", red: "#ff5f4f", ink: "#e9eef5" };
+
+// side: "l" | "r"; y: top del card en el lienzo; target: [x, y, w, h] en px de la captura original
+const SLIDES = {
+  1: {
+    img: "raw/inprogress.png", w: 338, h: 318,
+    eyebrow: "Instance Tracker",
+    title: "Your run <em>vs. your record</em>, live",
+    sub: "Every dungeon and difficulty keeps its own best time.",
+    callouts: [
+      { side: "l", y: 220, c: C.cyan, target: [158, 44, 172, 42], t: "Timer against your record",
+        p: "Current run time next to your personal best for this dungeon." },
+      { side: "l", y: 400, c: C.gold, target: [6, 106, 326, 24], t: "Time bar with record splits",
+        p: "The ticks are where your record killed each boss. Ahead or behind at a glance." },
+      { side: "l", y: 580, c: C.ink, target: [6, 136, 326, 40], t: "XP, gold & reputation",
+        p: "What this run is giving you, updated as you play." },
+      { side: "r", y: 220, c: C.cyan, target: [236, 86, 96, 18], t: "Live delta",
+        p: "How far ahead (or behind) your record you are right now." },
+      { side: "r", y: 400, c: C.red, target: [128, 176, 206, 50], t: "Split per boss",
+        p: "Kill time and +/- against your record for every boss down." },
+      { side: "r", y: 580, c: C.gold, target: [160, 229, 172, 73], t: "Bosses & rares left",
+        p: "Still alive, in white. Rares are listed but never block the end." },
+    ],
+  },
+  2: {
+    img: "raw/firsttime.png", w: 344, h: 286,
+    eyebrow: "First time in a dungeon?",
+    title: "No record yet? <em>This run sets it.</em>",
+    sub: "The tracker adapts when there is nothing to compare against.",
+    callouts: [
+      { side: "l", y: 230, c: C.red, target: [88, 63, 64, 20], t: "Deaths of the run",
+        p: "Counted for the whole group run, and saved in your history." },
+      { side: "l", y: 430, c: C.gold, target: [6, 104, 330, 22], t: "One segment per boss",
+        p: "Without a record, the bar fills one block for every boss killed." },
+      { side: "l", y: 610, c: C.ink, target: [6, 134, 330, 18], t: "XP this run",
+        p: "Plus your level, progress and rested XP on the same line." },
+      { side: "r", y: 230, c: C.cyan, target: [254, 61, 80, 24], t: "First-time badge",
+        p: "You know at a glance this one is a fresh dungeon." },
+      { side: "r", y: 430, c: C.cyan, target: [168, 86, 166, 18], t: "Your new record",
+        p: "When you finish, these splits become the ones to beat." },
+      { side: "r", y: 610, c: C.gold, target: [118, 157, 220, 121], t: "Boss kill times",
+        p: "Each boss shows when it died. Rares keep their own tag." },
+    ],
+  },
+  3: {
+    img: "raw/completed.png", w: 342, h: 308,
+    eyebrow: "Run complete",
+    title: "Beat it — and see <em>where you won time</em>",
+    sub: "Every split tells you which pull made the difference.",
+    callouts: [
+      { side: "l", y: 220, c: C.ink, target: [120, 82, 64, 20], t: "All bosses down",
+        p: "6/6: the run ends on its own and goes to your History." },
+      { side: "l", y: 400, c: C.ink, target: [8, 138, 154, 20], t: "XP & levels gained",
+        p: "Total XP of the run and how many levels it gave you." },
+      { side: "l", y: 580, c: C.cyan, target: [88, 176, 246, 100], t: "Gains on every boss",
+        p: "The +/- next to each boss shows where the run pulled ahead." },
+      { side: "r", y: 220, c: C.cyan, target: [180, 40, 152, 38], t: "Final time vs. record",
+        p: "Your time, big and clear, next to the record you just broke." },
+      { side: "r", y: 400, c: C.gold, target: [210, 83, 124, 22], t: "New record!",
+        p: "Saved for this dungeon and difficulty, with its boss splits." },
+      { side: "r", y: 580, c: C.gold, target: [140, 155, 190, 20], t: "Gold & reputation",
+        p: "Money looted and reputation earned with each faction." },
+    ],
+  },
+  4: {
+    img: "raw/lens.png", w: 500, h: 490, scale: 1.25, module: "Minimap Lens",
+    eyebrow: "Minimap Lens",
+    title: "A <em>bigger minimap</em>, only when you need it",
+    sub: "Your own minimap, enlarged on demand. Turn it off and everything goes back.",
+    callouts: [
+      { side: "l", y: 210, c: C.gold, target: [22, 14, 448, 460], t: "2.6× your minimap",
+        p: "Same map, bigger, in its own spot. Resize and move it from the settings." },
+      { side: "l", y: 410, c: C.cyan, target: [225, 215, 50, 45], t: "Underground too",
+        p: "Caves and the Undercity paint even see-through, level after level." },
+      { side: "l", y: 610, c: C.ink, target: [40, 300, 130, 130], t: "Opacity you choose",
+        p: "55% here: the world shows through. Herbs and ores can hide while it is on." },
+      { side: "r", y: 210, c: C.gold, target: [22, 14, 448, 26], t: "One key or one click",
+        p: "A keybinding, /qdt lens, or the magnifier: on hover, in the corner you pick." },
+      { side: "r", y: 410, c: C.cyan, target: [330, 300, 128, 49], t: "Addon icons follow it",
+        p: "Your minimap buttons sit around the lens, still clickable." },
+      { side: "r", y: 610, c: C.red, target: [22, 440, 448, 34], t: "Plays nice with your UI",
+        p: "EllesmereUI, ElvUI or others move the minimap? It re-applies without fighting." },
+    ],
+  },
+};
+
+const CANVAS_W = 1600;
+const SHOT_TOP = 200;
+const CARD_W = 360, MARGIN = 48;
+
+const n = new URLSearchParams(location.search).get("s") || "1";
+const d = SLIDES[n] || SLIDES[1];
+const S = d.scale || 2;    // escala de la captura (2 por defecto)
+if (d.module) document.getElementById("module").textContent = d.module;
+
+document.getElementById("eyebrow").textContent = d.eyebrow;
+document.getElementById("title").innerHTML = d.title;
+document.getElementById("sub").textContent = d.sub;
+
+const W = d.w * S, H = d.h * S;
+const sx = (CANVAS_W - W) / 2, sy = SHOT_TOP + Math.max(0, (636 - H) / 2);
+const shot = document.getElementById("shot");
+Object.assign(shot.style, { left: sx + "px", top: sy + "px", width: W + "px", height: H + "px" });
+document.getElementById("img").src = d.img;
+
+const stage = document.getElementById("stage");
+const svg = document.getElementById("wires");
+const NS = "http://www.w3.org/2000/svg";
+let i = 0;
+
+for (const co of d.callouts) {
+  i++;
+  const card = document.createElement("div");
+  card.className = "card" + (co.side === "r" ? " r" : "");
+  card.style.setProperty("--c", co.c);
+  card.style.top = co.y + "px";
+  card.style.left = (co.side === "l" ? MARGIN : CANVAS_W - MARGIN - CARD_W) + "px";
+  card.innerHTML = `<span class="num">${i}</span><h3>${co.t}</h3><p>${co.p}</p>`;
+  stage.appendChild(card);
+}
+
+requestAnimationFrame(() => {
+  const cards = stage.querySelectorAll(".card");
+  d.callouts.forEach((co, k) => {
+    const r = cards[k].getBoundingClientRect();
+    const ax = co.side === "l" ? r.right : r.left;
+    const ay = r.top + r.height / 2;
+    // target = [x, y, w, h] en px de la captura original → recuadro resaltado
+    const [rx0, ry0, rw0, rh0] = co.target;
+    const rx = sx + rx0 * S, ry = sy + ry0 * S, rw = rw0 * S, rh = rh0 * S;
+    const tx = co.side === "l" ? rx : rx + rw, ty = ry + rh / 2;
+    const elbow = co.side === "l" ? ax + 28 : ax - 28;
+
+    const mk = (tag, attrs) => {
+      const el = document.createElementNS(NS, tag);
+      for (const k in attrs) el.setAttribute(k, attrs[k]);
+      svg.appendChild(el);
+      return el;
+    };
+    const dpath = `M${ax},${ay} L${elbow},${ay} L${tx},${ty}`;
+    // contorno oscuro debajo para que la línea se lea sobre la captura
+    mk("path", { d: dpath, fill: "none", stroke: "rgba(4,9,16,.85)", "stroke-width": 6, "stroke-linejoin": "round", "stroke-linecap": "round" });
+    mk("path", { d: dpath, fill: "none", stroke: co.c, "stroke-width": 2, "stroke-linejoin": "round" });
+    // recuadro
+    mk("rect", { x: rx - 3, y: ry - 3, width: rw + 6, height: rh + 6, rx: 8, fill: "none", stroke: "rgba(4,9,16,.85)", "stroke-width": 6 });
+    mk("rect", { x: rx - 3, y: ry - 3, width: rw + 6, height: rh + 6, rx: 8, fill: co.c, "fill-opacity": .07, stroke: co.c, "stroke-width": 2 });
+    // nodo en el punto de unión
+    mk("circle", { cx: co.side === "l" ? tx - 3 : tx + 3, cy: ty, r: 5, fill: co.c, stroke: "rgba(4,9,16,.9)", "stroke-width": 2 });
+  });
+});
+</script>
+</body>
+</html>
