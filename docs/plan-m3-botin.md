@@ -179,6 +179,38 @@ La grabación se queda armada para la run de F6.
 
 **Prueba in-game:** fuera de mazmorra, con el ejemplo. El guion se escribe aquí al desplegar.
 
+**Hecho hasta ahora (2026-11-30):**
+- **El informe de EllesmereUI**, en `docs/34-eui-ventana-loot.md` (punto abierto 1):
+  - EUI solo reskinnea la ventana y mueve el `GroupLootContainer`. Por eso se ancla a cada
+    `GroupLootFrameN`, nunca a coordenadas guardadas.
+  - Su lista propia (QoL «Loot Rolls», apagada por defecto) elimina las `GroupLootFrameN`.
+    Con ella activa, el panel no se pinta y no da error.
+  - Geometría aproximada de la ventana del juego, sin medir por nosotros: 277×67; icono de
+    34 px en (10,-11); botones de 32 px en Need (202,-7), Pass (240,-5) y Greed (202,-34);
+    barra de 190×8 abajo a la izquierda. La réplica usa una caja plana de ese tamaño.
+- **La parte pura de F2**, con tests en verde (301 ok):
+  - `core/Style.lua`: tokens del panel, iconos de voto (`dice-3`, `circle-dot`, `ban`,
+    `clock`) y la atenuación de 0,55 para quien aún elige.
+  - `core/View.lua`: qué pinta cada panel. Tiene `View.expanded(mode, nOpen, hovered)` y
+    `View.panel(drop, words, maxRows)`: «Votos n/total», «—» sin tirada, «Tú» y la spec.
+  - `core/Demo.lua`: los ejemplos «one» y «many», que mueven un store propio con el modelo de
+    verdad. Sus rollID son negativos.
+
+**Falta en F2:** `wow/UI.lua` (el panel) y la conexión con el resto.
+- El panel en sí:
+  - un pool de paneles, anclados a `GroupLootFrameN` con el rollID del objeto (rollID bajo
+    `pcall` + `issecretvalue`), o a la réplica en el ejemplo;
+  - el refresco con `hooksecurefunc("GroupLootContainer_Update")` y `HookScript("OnShow")` en
+    las ventanas, aplazado al fotograma siguiente;
+  - la entrada y la salida con `Weave.tween` (patrón de `InstanceTracker/wow/Alerts.lua`
+    §Motion), y el pliegue o despliegue con el ratón;
+  - los colores de clase con `RAID_CLASS_COLORS[class]` sobre la clase ya limpia del history.
+- La conexión:
+  - `/qdt loot demo [one|many|off]`;
+  - el bloque de globals en `.luacheckrc`;
+  - los textos en inglés y esMX: «Votes», «Need», «You», «Main», «Off», «example»;
+  - el deploy y el guion de la prueba.
+
 ## F3 — Tras votar y al entregar
 
 **Alcance:**
@@ -255,10 +287,10 @@ muestra que el history no da tiradas o nombres públicos, se reabre el punto abi
 | 4 | El voto Transmog | agente | Se cuenta como Necesidad, sin icono propio (el lienzo no lo dibuja) | ⬜ |
 | 5 | Versión y visibilidad mientras se desarrolla | **owner** | Desarrollo en `main`; «Botín» no aparece en el sidebar hasta F5; se publica como `0.3.0-beta.1` al cerrar F6 | ✅ owner 2026-11-30: la recomendación |
 
-**Siguiente:** F2 en una sesión nueva. Cargar `AGENTS.md`, este plan y `docs/32-need-ui.md`
-§1.1–1.2. El primer paso es lanzar `addon-scout` sobre cómo EllesmereUI redibuja
-`GroupLootFrame` (punto abierto 1), con el informe a `docs/34-eui-ventana-loot.md`. F1 está en
-`f799f64`; si el owner ya pasó la autoprueba estática, leerla con `lua scripts/read-check-m3.lua`.
+**Siguiente:** acabar F2 en una sesión nueva, con `wow/UI.lua` y su conexión (ver «Falta en
+F2» en §F2). Cargar `AGENTS.md`, este plan, `docs/34-eui-ventana-loot.md` y los tres
+`modules/Loot/core/*.lua`. Como patrón, usar `InstanceTracker/wow/Alerts.lua` §Motion. Si el
+owner ya pasó la autoprueba estática, leerla con `lua scripts/read-check-m3.lua`.
 
 ## Checklist de cierre del hito
 
