@@ -21,29 +21,30 @@ local C = {
 -- Canvas px (scaled by Base.GEO in Style.extend).
 local SIZE = {
   padX = 10,          -- header, strip and rows
-  headPadY = 7,       -- header "Votes 3/5 ... price"
-  stripPadY = 6,      -- folded strip (several items)
-  listPadY = 4,       -- list block, top and bottom
-  rowPadY = 3,
-  colGap = 8,         -- grid gap of a row
-  iconCol = 18,       -- vote icon column
-  iconSize = 15,
-  rollCol = 26,       -- roll column (right aligned)
-  classBox = 12,      -- class color square
+  headPadY = 6,       -- header "Votes 3/5 ... price"
+  stripPadY = 5,      -- folded strip (several items)
+  listPadY = 3,       -- list block, top and bottom
+  rowPadY = 2,
+  colGap = 7,         -- grid gap of a row
+  iconCol = 16,       -- vote icon column
+  iconSize = 13,
+  rollCol = 22,       -- roll column (right aligned)
+  classBox = 10,      -- class color square
   maxRows = 10,       -- dungeon groups are 5; anything past this is cut (no scroll in v1)
   stackGap = 4,       -- between the panels of the example stack
-  headH = 29,         -- header: 7 + 15 line + 7
-  stripH = 27,        -- folded strip: 6 + 15 line + 6
-  rowH = 22,          -- row: 3 + 16 line + 3
+  headH = 25,         -- header: 6 + 13 line + 6
+  stripH = 23,        -- folded strip: 5 + 13 line + 5
+  rowH = 18,          -- row: 2 + 14 line + 2
 }
 
--- Solid panels: no outline (owner rule), BettoGeo medium minimum.
+-- Solid panels: no outline (owner rule), BettoGeo medium minimum. 2 px under the first
+-- artboards (owner, 2026-12-02: the text looked too big next to the game window).
 local FONT = {
-  lootHead    = { size = 12, weight = "medium", flags = "" },
-  lootHeadNum = { size = 12, weight = "semibold", flags = "" },
-  lootRow     = { size = 13, weight = "medium", flags = "" },
-  lootRoll    = { size = 13, weight = "semibold", flags = "" },
-  lootSpec    = { size = 11, weight = "medium", flags = "" },
+  lootHead    = { size = 10, weight = "medium", flags = "" },
+  lootHeadNum = { size = 10, weight = "semibold", flags = "" },
+  lootRow     = { size = 11, weight = "medium", flags = "" },
+  lootRoll    = { size = 11, weight = "semibold", flags = "" },
+  lootSpec    = { size = 9, weight = "medium", flags = "" },
 }
 
 local S = Base.extend({ C = C, SIZE = SIZE, FONT = FONT })

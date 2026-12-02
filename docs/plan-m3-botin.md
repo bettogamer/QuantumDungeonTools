@@ -70,7 +70,7 @@ precio (F4) y página (F5). Al final, la run real (F6).
 | **F2** | Lista pegada a la ventana del juego + ejemplo | 🔨 CÓDIGO LISTO (2026-11-30), desplegado; guion B1-B6 en §F2 | LootFlujo 1 y LootVarios A; «Probar con un ejemplo» / `/qdt loot demo` |
 | **F3** | Tras votar y al entregar | ⬜ PENDIENTE | tarjeta propia (LootFlujo 2, LootVarios B/C), línea de entregado (LootFlujo 3, LootVarios D), permanencia (`linger`), animaciones con Weave, «Ver el último resultado» + atajo |
 | **F4** | Precio, BOE y spec | ⬜ PENDIENTE | vendedor / subasta (Auctionator, TSM, Auctioneer, AuctionMaster) / nada; sin addon de subasta → vendedor |
-| **F5** | Página del módulo + ajustes | ⬜ PENDIENTE | AppBotin, `db.loot`, Restablecer, aviso con mando, entrada del sidebar, Novedades |
+| **F5** | Página del módulo + ajustes | 🔨 SIGUIENTE (adelantada, 2026-12-02); diseño AppBotinPreview aprobado | AppBotin, `db.loot`, Restablecer, aviso con mando, entrada del sidebar, Novedades |
 | **F6** | Run en mazmorra | ⬜ PENDIENTE | verificación real agrupada (con los restos de M1/M2 si siguen abiertos) |
 
 > **Fuera de este hito** (decidido por el owner el 2026-11-28; anotado aquí para no
@@ -279,8 +279,28 @@ cliente en español.
 
 ## F5 — Página del módulo + ajustes
 
+> **Adelantada delante de F3** (owner, 2026-12-02). En grupo casi nunca se llega a ver el panel,
+> así que hace falta una forma de estudiarlo sin botín real. Diseño aprobado el mismo día:
+> artboard **AppBotinPreview** («Botín · Página del módulo con vista previa», página «Ventana
+> principal» del lienzo) y nota b5. **Letra del panel 2 px más pequeña**, ya en el código
+> (`modules/Loot/core/Style.lua`) y en LootFlujo / LootVarios.
+
 **Alcance:**
-- **La página AppBotin**, con todo lo descrito en §Contexto.
+- **La página AppBotinPreview**: lo descrito en §Contexto para AppBotin, más la **vista previa**
+  dentro del grupo «Qué enseña y cuánto dura». Es una caja oscura con el panel de verdad y un grupo
+  inventado, con pestañas **Sin votar · Ya votaste · Varios · Entregado**.
+  - Pinta con el mismo código que el panel del juego. Hay que sacar `build`/`paint`/réplica de
+    `modules/Loot/wow/UI.lua` a funciones que acepten un `parent` (hoy cuelgan de `UIParent`
+    en DIALOG). Para la vista previa: sin pool ni anclaje a la ventana del juego; foto fija del
+    modelo del ejemplo (`Demo.new` + `Demo.advance` a un instante dado) → `View.panel`.
+  - **Mientras F3 no exista**, solo hay contenido para «Sin votar» y «Varios». «Ya votaste» y
+    «Entregado» se ven atenuadas o desactivadas, y se encienden con F3.
+  - Responde al momento a los ajustes que ya tienen efecto: `list` (en «Varios»: desplegada
+    siempre o al pasar el ratón) y `spec`. BOE y precio entran con F4.
+- **Qué ajustes actúan ya**: `enabled` (al recargar, como Instance Tracker, con el aviso de
+  recarga), `linger` y `list`. Los demás (`afterVote`, `spec`, `boe`, `dungeonOnly`,
+  `price`) se guardan desde ya, y su comportamiento llega en F3/F4. `spec` es barato de aplicar
+  ya, porque `View.row` pone la spec y basta con no pintarla.
 - **`db.loot`**, con campos aditivos: los que faltan toman su valor por defecto, así que
   **no se sube `DB_VERSION`**. Valores por defecto según el lienzo:
   - módulo encendido;
@@ -316,7 +336,7 @@ muestra que el history no da tiradas o nombres públicos, se reabre el punto abi
 | 4 | El voto Transmog | agente | Se cuenta como Necesidad, sin icono propio (el lienzo no lo dibuja) | ⬜ |
 | 5 | Versión y visibilidad mientras se desarrolla | **owner** | Desarrollo en `main`; «Botín» no aparece en el sidebar hasta F5; se publica como `0.3.0-beta.1` al cerrar F6 | ✅ owner 2026-11-30: la recomendación |
 
-**Siguiente:** el owner firma B1-B6 de §F2 (prueba con el ejemplo, fuera de mazmorra). Si sale algún fallo, se arregla en `modules/Loot/wow/UI.lua`. Después, F3 en una sesión nueva: tarjeta tras votar, línea de entregado y «Ver el último resultado». Cargar `AGENTS.md`, este plan y `modules/Loot/{core,wow}`.
+**Siguiente:** F5 en una sesión nueva, empezando por la página con su vista previa (ver §F5). Cargar `AGENTS.md`, este plan, `modules/MinimapLens/wow/Page.lua` (el molde de página: switch, plegable con Weave, celdas, pie con Restablecer), `modules/Loot/wow/UI.lua` + `modules/Loot/core/*.lua`, y el artboard AppBotinPreview (`Artifact read` de `project/AppBotinPreview.dc.html`). Conexión: `wow/MainWindow.lua` (sidebar ~l. 599, tarjeta de Inicio ~l. 259, `Build` ~l. 670). Las pruebas B1-B6 de F2 siguen sin firmar: se repasan con la letra nueva al probar F5. Después, F3.
 
 ## Checklist de cierre del hito
 
