@@ -138,6 +138,8 @@ files = {
             -- F2 panels (UI.lua): anchored under the game roll windows, never moving them
             "UIParent", "LibStub", "hooksecurefunc", "GroupLootContainer_Update", "RAID_CLASS_COLORS",
             "ITEM_QUALITY_COLORS",
+            -- F5 page + preview + gamepad notice
+            "IsGamepadUIEnabled", "C_AddOns",
         },
     },
 

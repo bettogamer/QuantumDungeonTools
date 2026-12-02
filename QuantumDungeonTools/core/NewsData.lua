@@ -8,6 +8,17 @@ local _, ns = ...
 
 ns.NewsData = {
   {
+    unreleased = true,
+    es = {
+      "Botín (nuevo, en desarrollo): su página con los ajustes de la ventana de votos, el precio y una "
+        .. "vista previa del panel con un grupo inventado; /qdt loot la abre.",
+    },
+    en = {
+      "Loot (new, in progress): its page with the roll window settings, the price and a preview of the "
+        .. "panel with a made-up group; /qdt loot opens it.",
+    },
+  },
+  {
     version = "0.2.0-beta.1", date = "2026-11-21",
     es = {
       "Historial: menos columnas, las runs agrupadas por día y el detalle de cada run con un clic "

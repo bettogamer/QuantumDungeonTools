@@ -9,6 +9,8 @@
 -- is drawn and nothing errors.
 -- The example ("/qdt loot demo one|many") draws a flat REPLICA of the game window in its place
 -- (owner, 2026-11-30) and drives the real model with core/Demo.lua.
+-- The page preview (wow/Preview.lua, plan M3 F5) builds its panels and replicas with the same
+-- functions (UI.NewPanel / UI.PaintPanel / UI.NewReplica), under its own parent.
 local _, ns = ...
 local L = ns.L
 local S = ns.LootStyle
@@ -25,6 +27,7 @@ local demo, demoTicker            -- running example
 local replicas = {}               -- demo drop -> replica frame
 local holder                      -- example stack anchor
 local scheduled = false
+local demoListeners = {}
 
 local function setColor(tex, c) tex:SetColorTexture(c.r, c.g, c.b, c.a or 1) end
 
@@ -40,6 +43,7 @@ end
 local function words()
   return { you = L.LOOT_YOU, main = L.LOOT_MAIN, off = L.LOOT_OFF }
 end
+UI.Words = words
 
 local function setting(key)
   local db = ns.db and ns.db.loot
@@ -47,6 +51,10 @@ local function setting(key)
   if v == nil then v = Roll.DEFAULTS[key] end
   return v
 end
+
+-- What View.panel needs from the settings (setting `spec`).
+local function viewOpts() return { spec = setting("spec") } end
+UI.ViewOpts = viewOpts
 
 local function classColor(class)
   local t = type(class) == "string" and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
@@ -105,9 +113,11 @@ local function placeRow(p, r, i)
   r.name:SetPoint("RIGHT", r.spec, "LEFT", -SZ.colGap, 0)
 end
 
-local function build()
-  local p = CreateFrame("Frame", nil, UIParent)
-  p:SetFrameStrata("DIALOG")
+-- parent nil = on screen under the game window (UIParent, DIALOG); else the page preview.
+-- onHover(p) runs when the mouse enters or leaves (default: refresh the game panels).
+local function build(parent, onHover)
+  local p = CreateFrame("Frame", nil, parent or UIParent)
+  if not parent then p:SetFrameStrata("DIALOG") end
   p:SetClipsChildren(true)
   p:EnableMouse(true)
   p.bg = p:CreateTexture(nil, "BACKGROUND")
@@ -130,8 +140,12 @@ local function build()
   p.list:SetPoint("TOPLEFT", p.rule, "BOTTOMLEFT")
   p.list:SetPoint("BOTTOMRIGHT", p, "BOTTOMRIGHT")
   p.rows = {}
-  p:SetScript("OnEnter", function() p.hovered = true UI:Refresh() end)
-  p:SetScript("OnLeave", function() p.hovered = false UI:Refresh() end)
+  local function hover(on)
+    p.hovered = on
+    if onHover then onHover(p) else UI:Refresh() end
+  end
+  p:SetScript("OnEnter", function() hover(true) end)
+  p:SetScript("OnLeave", function() hover(false) end)
   p:SetScript("OnUpdate", function(self, dt)
     if not self.leaving then return end
     self.leaveLeft = self.leaveLeft - dt
@@ -142,6 +156,13 @@ local function build()
     end
   end)
   motion(p)
+  return p
+end
+
+function UI.NewPanel(parent, onHover)
+  local p = build(parent, onHover)
+  p.entering = true
+  p:SetAlpha(0)
   return p
 end
 
@@ -201,6 +222,23 @@ local function paint(p, v, expanded)
   end
   return SZ.headH + SZ.listPadY * 2 + #v.rows * SZ.rowH
 end
+UI.PaintPanel = paint
+
+-- Tweens a painted panel to height h (fades in the first time).
+local function place(p, h)
+  if p.entering then
+    p.entering = false
+    p.tween:snap({ 0, h })
+  end
+  p.goal:set({ 1, h })
+end
+UI.Place = place
+
+-- Height of a panel for `v` without painting it (the preview sizes its box with it).
+function UI.PanelHeight(v, expanded)
+  if not expanded then return SZ.stripH end
+  return SZ.headH + SZ.listPadY * 2 + #v.rows * SZ.rowH
+end
 
 ------------------------------------------------------------------------------
 -- Where each item's panel hangs: the game window showing its rollID, or the example replica.
@@ -257,12 +295,7 @@ function UI:Refresh()
       dismiss(p)
     else
       local expanded = View.expanded(mode, #list, p.hovered)
-      local h = paint(p, View.panel(t.drop, words(), SZ.maxRows), expanded)
-      if p.entering then
-        p.entering = false
-        p.tween:snap({ 0, h })
-      end
-      p.goal:set({ 1, h })
+      place(p, paint(p, View.panel(t.drop, words(), SZ.maxRows, viewOpts()), expanded))
     end
   end
   for d, p in pairs(byDrop) do
@@ -287,8 +320,8 @@ UI.Schedule = schedule
 ------------------------------------------------------------------------------
 -- Example: replica of the game's roll window (flat, palette colors) + the demo model.
 ------------------------------------------------------------------------------
-local function newReplica()
-  local f = CreateFrame("Frame", nil, holder)
+local function newReplica(parent)
+  local f = CreateFrame("Frame", nil, parent or holder)
   f:SetSize(R.w, R.h)
   f.bg = f:CreateTexture(nil, "BACKGROUND")
   f.bg:SetAllPoints()
@@ -324,6 +357,19 @@ local function newReplica()
   f.tag:SetText(L.LOOT_EXAMPLE)
   return f
 end
+UI.NewReplica = newReplica
+
+-- Puts a drop on a replica: icon, name in its quality color, time bar at `now`.
+local function fillReplica(f, d, now)
+  f.icon:SetTexture(d.icon)
+  f.name:SetText(d.name or "")
+  local q = ITEM_QUALITY_COLORS and d.quality and ITEM_QUALITY_COLORS[d.quality]
+  local qc = (type(q) == "table" and type(q.r) == "number") and q or C.cream
+  f.name:SetTextColor(qc.r, qc.g, qc.b, 1)
+  local left = d.endsAt and math.max(0, d.endsAt - now) or 0
+  f.fill:SetWidth(math.max(1, R.barW * left / 60))
+end
+UI.FillReplica = fillReplica
 
 local function layoutReplicas(now)
   local y = 0
@@ -333,17 +379,11 @@ local function layoutReplicas(now)
     if not f then
       f = newReplica()
       replicas[d] = f
-      f.icon:SetTexture(d.icon)
-      f.name:SetText(d.name or "")
-      local q = ITEM_QUALITY_COLORS and d.quality and ITEM_QUALITY_COLORS[d.quality]
-      local qc = (type(q) == "table" and type(q.r) == "number") and q or C.cream
-      f.name:SetTextColor(qc.r, qc.g, qc.b, 1)
     end
+    fillReplica(f, d, now)
     f:ClearAllPoints()
     f:SetPoint("BOTTOM", holder, "BOTTOM", 0, y)
     f:Show()
-    local left = d.endsAt and math.max(0, d.endsAt - now) or 0
-    f.fill:SetWidth(math.max(1, R.barW * left / 60))
     y = y + R.h + strip + SZ.stackGap
   end
   for d, f in pairs(replicas) do
@@ -356,7 +396,12 @@ local function layoutReplicas(now)
   end
 end
 
+local function demoChanged()
+  for _, fn in ipairs(demoListeners) do fn(demo ~= nil) end
+end
+
 local function stopDemo()
+  local was = demo ~= nil
   if demoTicker then demoTicker:Cancel() end
   demoTicker = nil
   for d, f in pairs(replicas) do
@@ -365,6 +410,7 @@ local function stopDemo()
   end
   demo = nil
   UI:Refresh()
+  if was then demoChanged() end
 end
 
 local function tickDemo()
@@ -396,10 +442,25 @@ function UI:Demo(name)
   if type(glc) ~= "table" then holder:SetPoint("BOTTOM", UIParent, "BOTTOM", 0, 220) end
   tickDemo()
   demoTicker = C_Timer.NewTicker(0.1, tickDemo)
+  demoChanged()
   return true
 end
 
 function UI:DemoRunning() return demo ~= nil end
+
+-- fn(running) when the example starts or stops (the page's «Try an example» button).
+function UI:OnDemoChange(fn) demoListeners[#demoListeners + 1] = fn end
+
+-- With the gamepad UI the game draws no roll windows we can hang from: say it once (plan F5).
+local function gamepadNotice()
+  local db = ns.db and ns.db.loot
+  if not db or db.padNoticed or type(IsGamepadUIEnabled) ~= "function" then return end
+  local ok, on = pcall(IsGamepadUIEnabled)
+  if ok and not issecretvalue(on) and on == true then
+    db.padNoticed = true
+    ns.say(L.LOOT_PAD_NOTICE)
+  end
+end
 
 ------------------------------------------------------------------------------
 function UI:Init()
@@ -419,4 +480,5 @@ function UI:Init()
       pcall(f.HookScript, f, "OnHide", schedule)
     end
   end
+  if ns.lootLoaded then gamepadNotice() end
 end

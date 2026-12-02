@@ -9,6 +9,14 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 - **Botín (en desarrollo, todavía sin ventana):** el módulo ya lee las votaciones de Necesidad y
   Codicia del juego (quién votó qué, las tiradas y el ganador). Para probarlo en una run:
   `/qdt check m3` graba las próximas tiradas.
+- **Botín: su página en la ventana principal** (`/qdt loot`, «Botín» en el menú y su tarjeta en
+  Inicio). Tiene el interruptor del módulo (se aplica al recargar), «Probar con un ejemplo», los
+  ajustes de la ventana de votos (después de votar, cuánto dura el resultado, lista de votos,
+  spec, BOE, solo en grupo de mazmorra), el precio (vendedor, subasta o ninguno) y
+  «Restablecer el módulo». Debajo de los ajustes, una **vista previa** con el panel de verdad y
+  un grupo inventado («Sin votar» y «Varios»; «Ya votaste» y «Entregado» llegan después) que
+  cambia al tocar «Lista de votos» y la spec. Con la interfaz de mando se avisa una vez de que la
+  lista no se muestra. La letra del panel es 2 px más pequeña.
 
 ## [0.2.0-beta.1] - 2026-11-21
 

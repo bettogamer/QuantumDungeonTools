@@ -21,8 +21,18 @@ Roll.UNFINISHED_TTL = 300   -- seconds an item without a result is kept (then dr
 Roll.PENDING_TTL = 300      -- seconds a history entry waits for its roll window
 Roll.LAST_MAX = 10          -- delivered results kept for "Show the last result" (memory only)
 
--- Module settings (db.loot). F1 only needs the switch and the result time; F5 adds the rest.
-Roll.DEFAULTS = { enabled = true, linger = 10, list = "hover" }   -- list: "hover" | "always"
+-- Module settings (db.loot), additive: a missing field takes its default (no DB_VERSION bump).
+-- Allowed values and the page helpers live in core/Settings.lua (plan M3 F5).
+Roll.DEFAULTS = {
+  enabled = true,
+  afterVote = "stay",    -- "stay" | "line" | "hide" (F3)
+  linger = 10,           -- seconds the delivered result stays (5 | 10 | 20 | 30)
+  list = "hover",        -- "hover" | "always"
+  spec = true,           -- Main / Off next to each Need
+  boe = true,            -- BOE tag (F4)
+  dungeonOnly = false,   -- only in a dungeon group (F3)
+  price = "vendor",      -- "vendor" | "auction" | "none" (F4)
+}
 
 function Roll.applyDefaults(db)
   if type(db) ~= "table" then return end

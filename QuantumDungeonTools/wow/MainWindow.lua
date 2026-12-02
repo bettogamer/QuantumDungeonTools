@@ -283,6 +283,35 @@ local function buildModules(page, anchor)
   ldesc:SetPoint("LEFT", lcmd, "RIGHT", 14, 0)
   ldesc:SetPoint("RIGHT", lcfg:GetFrame(), "LEFT", -14, 0)
   ldesc:SetText(L.MW_LENS_DESC)
+
+  -- Loot (M3 F5): same card; its switch applies on reload, like the Instance Tracker's.
+  local LtP = ns.LootPage
+  if not LtP then return end
+  local loot = box(page, nil, C.hairline)
+  loot:SetPoint("TOPLEFT", lens, "BOTTOMLEFT", 0, -WIN.moduleGap)
+  loot:SetPoint("RIGHT", page, "RIGHT", -WIN.padX, 0)
+  loot:SetHeight(WIN.moduleH)
+  local tname = text(loot, FONT.winModule, C.cream)
+  tname:SetPoint("LEFT", 16, 0)
+  tname:SetText(L.MW_LOOT)
+  local tsw = Craft.Switch:Create(loot, { checked = LtP:ModuleOn(),
+    onChange = function(v) if not home.silent then LtP:SetModuleOn(v) end end })
+  tsw:GetFrame():SetPoint("LEFT", tname, "RIGHT", 14, 0)
+  LtP:OnModuleChange(function(on)
+    home.silent = true
+    if tsw:GetChecked() ~= on then tsw:SetChecked(on) end
+    home.silent = false
+  end)
+  local tcmd = text(loot, FONT.winRowSub, C.tickIdle)
+  tcmd:SetPoint("LEFT", tsw:GetFrame(), "RIGHT", 14, 0)
+  tcmd:SetText("/qdt loot")
+  local tcfg = Craft.Button:Create(loot, { text = L.MW_CONFIGURE, variant = "link", tone = "primary",
+    size = "sm", fontFlags = "", onClick = function() MW:Navigate("loot") end })
+  tcfg:GetFrame():SetPoint("RIGHT", loot, "RIGHT", -10, 0)
+  local tdesc = text(loot, FONT.winSub, C.muted)
+  tdesc:SetPoint("LEFT", tcmd, "RIGHT", 14, 0)
+  tdesc:SetPoint("RIGHT", tcfg:GetFrame(), "LEFT", -14, 0)
+  tdesc:SetText(L.MW_LOOT_DESC)
 end
 
 local function buildHome(container)
@@ -597,6 +626,7 @@ local function buildSidebar(content)
       { id = "home", label = L.MW_HOME, icon = "house" },
       { id = "it", label = L.IT_TITLE, icon = "timer", section = L.MW_DUNGEONS },
       { id = "lens", label = L.MW_LENS, icon = "map", section = L.MW_DUNGEONS },
+      { id = "loot", label = L.MW_LOOT, icon = "dices", section = L.MW_DUNGEONS },
     },
     onSelect = function(id) MW:Navigate(id) end,
   })
@@ -671,6 +701,11 @@ local function buildMain(content)
     ns.MinimapLensPage:Build(newPage(body, "lens"), blocks)
   else
     placeholder(body, "lens", L.MW_LENS, L.MW_LENS_DESC)
+  end
+  if ns.LootPage then
+    ns.LootPage:Build(newPage(body, "loot"), blocks)
+  else
+    placeholder(body, "loot", L.MW_LOOT, L.MW_LOOT_DESC)
   end
   buildGeneral(body)
   buildNews(body)

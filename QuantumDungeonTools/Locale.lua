@@ -23,6 +23,7 @@ L.HELP_LINES   = {
   "/qdt auto -- open the window automatically inside dungeons (on/off)",
   "/qdt minimap -- show/hide the minimap icon",
   "/qdt lens -- Minimap Lens on/off (dev, M2)",
+  "/qdt loot -- the Loot page (settings and preview)",
   "/qdt info -- version",
   "/qdt check f1 [label | off] -- Forever probes snapshot (dev)",
   "/qdt check f2 -- widget and Craft self-test (dev)",
@@ -140,6 +141,51 @@ L.LOOT_EXAMPLE    = "example"
 L.LOOT_DEMO       = "loot example: %s ('/qdt loot demo off' to stop)."
 L.LOOT_DEMO_OFF   = "loot example stopped."
 L.LOOT_DEMO_USAGE = "usage: /qdt loot demo [one | many | off]"
+L.LOOT_PAD_NOTICE = "Loot: with the gamepad UI the game has no roll windows to hang the vote list"
+  .. " from, so it is not shown."
+-- Module page (plan M3 F5, artboard AppBotinPreview)
+L.LOOT_P_KICKER   = "Loot / Summary"
+L.LOOT_P_SUB      = "Who voted what, their rolls and who takes it, under the game's roll window."
+L.LOOT_P_TRY      = "Try an example"
+L.LOOT_P_STOP     = "Stop the example"
+L.LOOT_P_LAST     = "See the last result"
+L.LOOT_P_WINDOW   = "ROLL WINDOW"
+L.LOOT_P_LOOK     = "What it shows and for how long"
+L.LOOT_P_PRICE    = "PRICE"
+L.LOOT_P_RESET    = "Reset the module ›"
+L.LOOT_P_AFTER_SUM  = { stay = "stays after voting", line = "only the line after voting", hide = "gone after voting" }
+L.LOOT_P_RESULT_SUM = "result %d s"
+L.LOOT_P_EXTRAS_SUM = { both = "with spec and BOE", spec = "with spec", boe = "with BOE", none = "no spec, no BOE" }
+L.LOOT_SET = {   -- { label, hint } per setting
+  afterVote   = { "After voting", "The game closes its window" },
+  linger      = { "Show the result", "Then it fades out" },
+  list        = { "Vote list", "With several items at once" },
+  spec        = { "Main / off spec", "Next to each Need" },
+  boe         = { "BOE tag", "If it binds when equipped" },
+  dungeonOnly = { "Only in a dungeon group", "Elsewhere, the game's window alone" },
+}
+L.LOOT_OPT = {
+  afterVote = { stay = "Stays in place", line = "Only the line", hide = "Disappears" },
+  linger = { [5] = "5 seconds", [10] = "10 seconds", [20] = "20 seconds", [30] = "30 seconds" },
+  list = { hover = "Opens on hover", always = "Always open" },
+}
+L.LOOT_PRICE = {
+  vendor  = { "Vendor", "What a merchant pays you. Always available." },
+  auction = { "Auction", "Last price from your auction addon, with its age." },
+  none    = { "Don't show", "No price on the card." },
+}
+L.LOOT_P_AUCTION_FOUND = "Auction: read from %s (detected). TSM, Auctioneer or AuctionMaster work"
+  .. " too. With none, the vendor price is shown."
+L.LOOT_P_AUCTION_NONE  = "Auction: no auction addon detected (Auctionator, TSM, Auctioneer or"
+  .. " AuctionMaster), so the vendor price is shown."
+L.LOOT_PV_TITLE   = "Preview"
+L.LOOT_PV_GAME    = "game window"
+L.LOOT_PV_HINT    = "The real panel with a made-up group. It changes as you touch the settings above."
+L.LOOT_PV_TAB     = { vote = "Not voted", voted = "You voted", many = "Several", done = "Delivered" }
+L.LOOT_PV_CAPTION = {
+  vote = "Under the game's window while you choose.",
+  many = { hover = "Several at once: hover one to open it.", always = "Several at once: all open." },
+}
 L.CHECK_M2_TOUR       = "check m2: tour started (~36 s). Watch the minimap, do not touch it."
 L.CHECK_M2_TOUR_DONE  = "check m2: tour done. Restore diffs: size %d, scale %d. Errors: %d."
 L.CHECK_M2_AB_A       = "SetSize only"
@@ -229,6 +275,8 @@ L.MW_HOME_SUB      = "What is going on in your dungeon, and every module one cli
 L.MW_DUNGEONS      = "DUNGEONS"
 L.MW_LENS          = "Minimap Lens"
 L.MW_LENS_DESC     = "Big minimap inside the dungeon"
+L.MW_LOOT          = "Loot"
+L.MW_LOOT_DESC     = "Who voted what on each item, under the game's roll window"
 L.MW_SOON          = "SOON"
 L.MW_SOON_TIP      = "Coming soon"
 L.MW_SOON_TITLE    = "Coming soon"
@@ -375,6 +423,7 @@ if locale == "esES" or locale == "esMX" then
     "/qdt auto -- abrir la ventana sola al entrar en mazmorras (sí/no)",
     "/qdt minimap -- mostrar/ocultar el icono del minimapa",
     "/qdt lens -- Minimap Lens encendida/apagada (dev, M2)",
+    "/qdt loot -- la página de Botín (ajustes y vista previa)",
     "/qdt info -- versión",
     "/qdt check f1 [etiqueta | off] -- foto de las sondas de Forever (dev)",
     "/qdt check f2 -- autoprueba del widget y de Craft (dev)",
@@ -555,6 +604,8 @@ if locale == "esES" or locale == "esMX" then
   L.MW_DUNGEONS      = "MAZMORRAS"
   L.MW_LENS          = "Minimap Lens"
   L.MW_LENS_DESC     = "Minimapa grande dentro de la mazmorra"
+  L.MW_LOOT          = "Botín"
+  L.MW_LOOT_DESC     = "Quién votó qué en cada objeto, bajo la ventana de votar del juego"
   L.MW_SOON          = "PRONTO"
   L.MW_SOON_TIP      = "Pronto"
   L.MW_SOON_TITLE    = "Muy pronto"
@@ -688,4 +739,49 @@ if locale == "esES" or locale == "esMX" then
   L.LOOT_DEMO       = "ejemplo de botín: %s ('/qdt loot demo off' para pararlo)."
   L.LOOT_DEMO_OFF   = "ejemplo de botín parado."
   L.LOOT_DEMO_USAGE = "uso: /qdt loot demo [one | many | off]"
+  L.LOOT_PAD_NOTICE = "Botín: con la interfaz de mando el juego no tiene ventanas de votar de las"
+    .. " que colgar la lista de votos, así que no se muestra."
+  L.LOOT_P_KICKER   = "Botín / Resumen"
+  L.LOOT_P_SUB      = "Quién votó qué, sus tiradas y quién se lo lleva, pegado a la ventana de votar del juego."
+  L.LOOT_P_TRY      = "Probar con un ejemplo"
+  L.LOOT_P_STOP     = "Parar el ejemplo"
+  L.LOOT_P_LAST     = "Ver el último resultado"
+  L.LOOT_P_WINDOW   = "VENTANA DE VOTOS"
+  L.LOOT_P_LOOK     = "Qué enseña y cuánto dura"
+  L.LOOT_P_PRICE    = "PRECIO"
+  L.LOOT_P_RESET    = "Restablecer el módulo ›"
+  L.LOOT_P_AFTER_SUM  = { stay = "se pega al votar", line = "solo la línea al votar", hide = "desaparece al votar" }
+  L.LOOT_P_RESULT_SUM = "resultado %d s"
+  L.LOOT_P_EXTRAS_SUM = { both = "con spec y BOE", spec = "con spec", boe = "con BOE", none = "sin spec ni BOE" }
+  L.LOOT_SET = {
+    afterVote   = { "Después de votar", "El juego cierra su ventana" },
+    linger      = { "Mostrar el resultado", "Luego se desvanece" },
+    list        = { "Lista de votos", "Con varios objetos a la vez" },
+    spec        = { "Spec principal / secundaria", "Junto a cada Necesidad" },
+    boe         = { "Etiqueta BOE", "Si se liga al equiparse" },
+    dungeonOnly = { "Solo en grupo de mazmorra", "Fuera, la ventana del juego sola" },
+  }
+  L.LOOT_OPT = {
+    afterVote = { stay = "Se queda en su sitio", line = "Solo la línea", hide = "Desaparece" },
+    linger = { [5] = "5 segundos", [10] = "10 segundos", [20] = "20 segundos", [30] = "30 segundos" },
+    list = { hover = "Se despliega con el ratón", always = "Siempre desplegada" },
+  }
+  L.LOOT_PRICE = {
+    vendor  = { "Vendedor", "Lo que te paga un mercader. Siempre disponible." },
+    auction = { "Subasta", "Último precio de tu addon de subasta, con su antigüedad." },
+    none    = { "No mostrar", "Sin precio en la tarjeta." },
+  }
+  L.LOOT_P_AUCTION_FOUND = "Subasta: se lee de %s (detectado). También vale TSM, Auctioneer o"
+    .. " AuctionMaster. Sin ninguno, se enseña el de vendedor."
+  L.LOOT_P_AUCTION_NONE  = "Subasta: no hay addon de subasta (Auctionator, TSM, Auctioneer o"
+    .. " AuctionMaster), así que se enseña el de vendedor."
+  L.LOOT_PV_TITLE   = "Vista previa"
+  L.LOOT_PV_GAME    = "ventana del juego"
+  L.LOOT_PV_HINT    = "El panel de verdad con un grupo inventado. Cambia al tocar los ajustes de arriba."
+  L.LOOT_PV_TAB     = { vote = "Sin votar", voted = "Ya votaste", many = "Varios", done = "Entregado" }
+  L.LOOT_PV_CAPTION = {
+    vote = "Pegado debajo de la ventana del juego mientras eliges.",
+    many = { hover = "Varios a la vez: pasa el ratón por una para desplegarla.",
+      always = "Varios a la vez: todas desplegadas." },
+  }
 end

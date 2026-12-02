@@ -70,7 +70,7 @@ precio (F4) y página (F5). Al final, la run real (F6).
 | **F2** | Lista pegada a la ventana del juego + ejemplo | 🔨 CÓDIGO LISTO (2026-11-30), desplegado; guion B1-B6 en §F2 | LootFlujo 1 y LootVarios A; «Probar con un ejemplo» / `/qdt loot demo` |
 | **F3** | Tras votar y al entregar | ⬜ PENDIENTE | tarjeta propia (LootFlujo 2, LootVarios B/C), línea de entregado (LootFlujo 3, LootVarios D), permanencia (`linger`), animaciones con Weave, «Ver el último resultado» + atajo |
 | **F4** | Precio, BOE y spec | ⬜ PENDIENTE | vendedor / subasta (Auctionator, TSM, Auctioneer, AuctionMaster) / nada; sin addon de subasta → vendedor |
-| **F5** | Página del módulo + ajustes | 🔨 SIGUIENTE (adelantada, 2026-12-02); diseño AppBotinPreview aprobado | AppBotin, `db.loot`, Restablecer, aviso con mando, entrada del sidebar, Novedades |
+| **F5** | Página del módulo + ajustes | 🔨 CÓDIGO LISTO (2026-12-02), desplegado; guion C1-C12 en §F5 | AppBotin, `db.loot`, Restablecer, aviso con mando, entrada del sidebar, Novedades |
 | **F6** | Run en mazmorra | ⬜ PENDIENTE | verificación real agrupada (con los restos de M1/M2 si siguen abiertos) |
 
 > **Fuera de este hito** (decidido por el owner el 2026-11-28; anotado aquí para no
@@ -317,6 +317,44 @@ cliente en español.
 - **«Botín»** en el sidebar (sección MAZMORRAS) y su tarjeta en Inicio, igual que Lens.
 - **Novedades**, CHANGELOG y textos en inglés y esMX.
 
+**Entregado (2026-12-02, desplegado):**
+- `core/Settings.lua` (puro, con tests): opciones de cada ajuste, «cambiado» (punto dorado),
+  `reset` (no toca el switch del módulo), aviso de recarga y la línea resumen del plegable. Los
+  valores por defecto siguen en `Roll.DEFAULTS`, ampliado con los campos nuevos (aditivo, sin
+  `DB_VERSION`). `View.panel(..., { spec = false })` quita la spec; `Demo.at` / `Demo.PREVIEW`
+  dan la foto fija de la vista previa.
+- `wow/UI.lua`: el panel y la réplica salen a `UI.NewPanel(parent, onHover)`,
+  `UI.PaintPanel`, `UI.Place`, `UI.NewReplica(parent)` y `UI.FillReplica`; aviso único con mando
+  (`db.loot.padNoticed`); `UI:OnDemoChange` para el botón del ejemplo.
+- `wow/Preview.lua` (la caja con pestañas) y `wow/Page.lua` (la página); «Botín» en el sidebar,
+  su tarjeta en Inicio y `/qdt loot`.
+- **Desvíos del lienzo, a confirmar en la prueba:**
+  - En «Varios», el ratón despliega de verdad la franja que tocas; ninguna sale desplegada de
+    entrada. El pie de la caja lo dice: «pasa el ratón por una para desplegarla».
+  - En la vista previa, los objetos se apilan sin solaparse (hay hueco para la etiqueta «ventana
+    del juego»). En pantalla, la lista desplegada tapa la ventana de arriba (riesgo de F2).
+  - La línea del atajo del pie («sin tecla · Asignar…») llega con F3, que crea el atajo.
+  - Las cartas de precio usan el radio de Craft más el título y la pista a su lado.
+
+**Prueba in-game (fuera de mazmorra).** Hacer antes `/reload`. Cliente en español.
+
+| Bloque | Qué mira el owner | Valor esperado | Firma |
+|--------|-------------------|----------------|-------|
+| C1 | `/qdt` → Inicio y el menú | En el menú, «Botín» con icono de dados bajo Minimap Lens (MAZMORRAS). En Inicio, una tercera tarjeta «Botín» con su switch encendido, `/qdt loot`, «Quién votó qué en cada objeto, bajo la ventana de votar del juego» y «Configurar ›». Nada se sale por abajo | ⬜ |
+| C2 | «Configurar ›» o `/qdt loot` | Cabecera «Botín», encima «Botín / Resumen», pestaña «Resumen». Tarjeta MÓDULO: «Botín», switch, `/qdt loot`; a la derecha «Ver el último resultado» atenuado y «Probar con un ejemplo» en dorado | ⬜ |
+| C3 | VENTANA DE VOTOS | «Qué enseña y cuánto dura · se pega al votar · resultado 10 s · con spec y BOE». Seis celdas en dos columnas: Después de votar [Se queda en su sitio], Mostrar el resultado [10 segundos], Lista de votos [Se despliega con el ratón], Spec principal / secundaria (encendido), Etiqueta BOE (encendido), Solo en grupo de mazmorra (apagado). Ningún punto dorado | ⬜ |
+| C4 | Vista previa, «Sin votar» | Pestañas Sin votar (activa) · Ya votaste (atenuada) · Varios · Entregado (atenuada). En la caja oscura: la réplica con «ventana del juego» encima a la derecha, «Cruel Barb» en verde y la barra casi llena; debajo «Votos **3/5**» y las filas Brakka (dado, «Principal»), Isolde (moneda), Grimtusk (tachado) y, atenuados con reloj y «—», Celes y Tú. Pie: «Pegado debajo de la ventana del juego mientras eliges.» | ⬜ |
+| C5 | «Varios» | Tres objetos de arriba abajo: Lavishly Jeweled Ring «Votos 3/5», Cruel Barb «Votos 4/5 · 2 Necesidad», Smelting Pants «Votos 1/5 · 1 Necesidad», plegados. Con el ratón encima, la franja se despliega animada; al quitarlo se pliega. La página no salta | ⬜ |
+| C6 | Lista de votos → «Siempre desplegada» | Las tres listas abiertas y la caja crece; punto dorado en esa celda; pie «Varios a la vez: todas desplegadas.» Volver a «Se despliega con el ratón» | ⬜ |
+| C7 | Spec → apagado | En la vista previa desaparece «Principal»/«Secundaria»; punto dorado; el resumen dice «… · con BOE» | ⬜ |
+| C8 | PRECIO | Tres cartas: Vendedor (marcada, borde dorado), Subasta, No mostrar. Clic en «Subasta»: pasa a estar marcada. Debajo, la línea de subasta: «se lee de Auctionator (detectado)…» si lo tienes, o «no hay addon de subasta…» | ⬜ |
+| C9 | «Restablecer el módulo ›» | Primer clic: «¿Seguro? Otro clic». Segundo: todo a su valor por defecto (Vendedor incluido) y sin puntos. Si no hay segundo clic, a los 4 s vuelve el texto | ⬜ |
+| C10 | «Probar con un ejemplo» | El botón pasa a «Parar el ejemplo» y sale el ejemplo en pantalla (como B1-B4). Al acabar solo, el botón vuelve a «Probar con un ejemplo» | ⬜ |
+| C11 | Switch del módulo → apagado | Aparece «Se aplica al recargar la UI» en dorado; el switch de Inicio también se apaga. Volver a encenderlo: el aviso se va | ⬜ |
+| C12 | BugSack (`/sack`) tras todo lo anterior | Sin errores | ⬜ |
+
+Las firmas B1-B6 de F2 se repasan en la misma sesión, con la letra nueva.
+
 ## F6 — Run en mazmorra
 
 **Alcance:** una run en grupo con tiradas reales. Se lee `_checkM3` con el reductor y el owner
@@ -336,7 +374,7 @@ muestra que el history no da tiradas o nombres públicos, se reabre el punto abi
 | 4 | El voto Transmog | agente | Se cuenta como Necesidad, sin icono propio (el lienzo no lo dibuja) | ⬜ |
 | 5 | Versión y visibilidad mientras se desarrolla | **owner** | Desarrollo en `main`; «Botín» no aparece en el sidebar hasta F5; se publica como `0.3.0-beta.1` al cerrar F6 | ✅ owner 2026-11-30: la recomendación |
 
-**Siguiente:** F5 en una sesión nueva, empezando por la página con su vista previa (ver §F5). Cargar `AGENTS.md`, este plan, `modules/MinimapLens/wow/Page.lua` (el molde de página: switch, plegable con Weave, celdas, pie con Restablecer), `modules/Loot/wow/UI.lua` + `modules/Loot/core/*.lua`, y el artboard AppBotinPreview (`Artifact read` de `project/AppBotinPreview.dc.html`). Conexión: `wow/MainWindow.lua` (sidebar ~l. 599, tarjeta de Inicio ~l. 259, `Build` ~l. 670). Las pruebas B1-B6 de F2 siguen sin firmar: se repasan con la letra nueva al probar F5. Después, F3.
+**Siguiente:** el owner prueba F5 (guion C1-C12 en §F5, más B1-B6 de F2) y se arregla lo que salga. Después, F3 en una sesión nueva: cargar `AGENTS.md`, este plan, `modules/Loot/wow/{UI,Preview,Page}.lua`, `modules/Loot/core/*.lua` y los artboards LootFlujo 2-3 / LootVarios B-D. F3 enciende las pestañas «Ya votaste» y «Entregado» de la vista previa (`LIVE` en `Preview.lua`), el botón «Ver el último resultado» y la línea del atajo en el pie de la página.
 
 ## Checklist de cierre del hito
 

@@ -21,8 +21,8 @@ function View.expanded(mode, openCount, hovered)
   return (openCount or 0) <= 1
 end
 
--- One row. words = { you = "You", main = "Main", off = "Off" }.
-function View.row(r, words)
+-- One row. words = { you = "You", main = "Main", off = "Off" }. hideSpec: setting `spec` off.
+function View.row(r, words, hideSpec)
   words = words or {}
   local waiting = r.vote == Roll.VOTE.WAIT
   local roll, rollTone = View.DASH, "muted"
@@ -31,7 +31,7 @@ function View.row(r, words)
     rollTone = r.winner and "ahead" or "text"
   end
   local spec
-  if r.vote == Roll.VOTE.NEED and r.spec then spec = r.spec == "main" and words.main or words.off end
+  if not hideSpec and r.vote == Roll.VOTE.NEED and r.spec then spec = r.spec == "main" and words.main or words.off end
   return {
     vote = r.vote,
     roll = roll, rollTone = rollTone,
@@ -45,12 +45,14 @@ function View.row(r, words)
 end
 
 -- Everything a panel shows for a drop. maxRows cuts the list (no scroll in v1).
-function View.panel(drop, words, maxRows)
+-- opts = { spec = false } hides the Main / Off tag (setting `spec`).
+function View.panel(drop, words, maxRows, opts)
+  local hideSpec = type(opts) == "table" and opts.spec == false
   local s = Roll.summary(drop)
   local rows = {}
   for i, r in ipairs(drop and drop.rows or {}) do
     if maxRows and i > maxRows then break end
-    rows[#rows + 1] = View.row(r, words)
+    rows[#rows + 1] = View.row(r, words, hideSpec)
   end
   return {
     voted = s.voted, total = s.total, missing = s.missing, need = s.need,

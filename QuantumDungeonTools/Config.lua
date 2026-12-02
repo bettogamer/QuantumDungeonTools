@@ -65,6 +65,8 @@ SlashCmdList.QDT = function(msg)
     ns.CheckF1:Run((msg:gsub("^check f1%s*", "")))
   elseif msg == "check m2" or msg:find("^check m2 ") then
     ns.CheckM2:Run((msg:gsub("^check m2%s*", "")))
+  elseif msg == "loot" then
+    ns.MainWindow:Toggle("loot")   -- the module page (plan M3 F5)
   elseif msg == "loot demo" or msg:find("^loot demo ") then
     local name = msg:gsub("^loot demo%s*", "")
     if name == "" then name = "one" end

@@ -115,6 +115,20 @@ function Demo.advance(demo, now)
   return changed
 end
 
+-- Still frames for the page preview (plan M3 F5): which example, and how many seconds in.
+-- "vote": 3 of 5 voted, two still choosing (artboard AppBotinPreview «Sin votar»).
+-- "many": three items at once, 1-4 votes each, needs on two of them («Varios»).
+Demo.PREVIEW = { vote = { "one", 3.5 }, many = { "many", 4.2 } }
+
+-- The example `name` frozen `secs` seconds after it started (clock starts at 0).
+function Demo.at(name, secs)
+  local d = Demo.new(name, 0)
+  if not d then return nil end
+  Demo.advance(d, secs)
+  d.now = secs
+  return d
+end
+
 -- True once every step ran and nothing is left on screen.
 function Demo.finished(demo)
   return demo.next > #demo.steps and #demo.store.drops == 0
