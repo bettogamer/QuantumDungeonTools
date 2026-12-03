@@ -189,7 +189,7 @@ La grabación se queda armada para la run de F6.
     34 px en (10,-11); botones de 32 px en Need (202,-7), Pass (240,-5) y Greed (202,-34);
     barra de 190×8 abajo a la izquierda. La réplica usa una caja plana de ese tamaño.
 - **La parte pura de F2**, con tests en verde (301 ok):
-  - `core/Style.lua`: tokens del panel, iconos de voto (`dice-3`, `circle-dot`, `ban`,
+  - `core/Style.lua`: tokens del panel, iconos de voto (`dice-3`, `coins`, `ban`,
     `clock`) y la atenuación de 0,55 para quien aún elige.
   - `core/View.lua`: qué pinta cada panel. Tiene `View.expanded(mode, nOpen, hovered)` y
     `View.panel(drop, words, maxRows)`: «Votos n/total», «—» sin tirada, «Tú» y la spec.

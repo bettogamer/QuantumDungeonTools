@@ -57,7 +57,7 @@ S.REPLICA = { w = 277, h = 67, icon = 34, iconX = 10, iconY = -11, nameX = 60, n
   barW = 190, barH = 8 }
 
 -- Vote -> Lucide icon (Craft atlas) and color.
-S.VOTE_ICON = { need = "dice-3", greed = "circle-dot", pass = "ban", wait = "clock" }
+S.VOTE_ICON = { need = "dice-3", greed = "coins", pass = "ban", wait = "clock" }
 S.VOTE_COLOR = { need = C.voteNeed, greed = C.voteGreed, pass = C.votePass, wait = C.voteWait }
 S.WAIT_ALPHA = 0.55   -- a player still choosing (artboard: opacity .55)
 
