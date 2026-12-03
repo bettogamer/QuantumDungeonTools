@@ -70,7 +70,7 @@ precio (F4) y página (F5). Al final, la run real (F6).
 | **F2** | Lista pegada a la ventana del juego + ejemplo | 🔨 CÓDIGO LISTO (2026-11-30), desplegado; guion B1-B6 en §F2 | LootFlujo 1 y LootVarios A; «Probar con un ejemplo» / `/qdt loot demo` |
 | **F3** | Tras votar y al entregar | ⬜ PENDIENTE | tarjeta propia (LootFlujo 2, LootVarios B/C), línea de entregado (LootFlujo 3, LootVarios D), permanencia (`linger`), animaciones con Weave, «Ver el último resultado» + atajo |
 | **F4** | Precio, BOE y spec | ⬜ PENDIENTE | vendedor / subasta (Auctionator, TSM, Auctioneer, AuctionMaster) / nada; sin addon de subasta → vendedor |
-| **F5** | Página del módulo + ajustes | 🔨 CÓDIGO LISTO (2026-12-02), desplegado; guion C1-C12 en §F5 | AppBotin, `db.loot`, Restablecer, aviso con mando, entrada del sidebar, Novedades |
+| **F5** | Página del módulo + ajustes | ✅ PROBADA in-game (2026-12-02); arreglos: textos a dos líneas, panel encima si no cabe debajo, moneda en Codicia (los dos últimos sin ver aún) | AppBotin, `db.loot`, Restablecer, aviso con mando, entrada del sidebar, Novedades |
 | **F6** | Run en mazmorra | ⬜ PENDIENTE | verificación real agrupada (con los restos de M1/M2 si siguen abiertos) |
 
 > **Fuera de este hito** (decidido por el owner el 2026-11-28; anotado aquí para no
@@ -374,7 +374,7 @@ muestra que el history no da tiradas o nombres públicos, se reabre el punto abi
 | 4 | El voto Transmog | agente | Se cuenta como Necesidad, sin icono propio (el lienzo no lo dibuja) | ⬜ |
 | 5 | Versión y visibilidad mientras se desarrolla | **owner** | Desarrollo en `main`; «Botín» no aparece en el sidebar hasta F5; se publica como `0.3.0-beta.1` al cerrar F6 | ✅ owner 2026-11-30: la recomendación |
 
-**Siguiente:** el owner prueba F5 (guion C1-C12 en §F5, más B1-B6 de F2) y se arregla lo que salga. Después, F3 en una sesión nueva: cargar `AGENTS.md`, este plan, `modules/Loot/wow/{UI,Preview,Page}.lua`, `modules/Loot/core/*.lua` y los artboards LootFlujo 2-3 / LootVarios B-D. F3 enciende las pestañas «Ya votaste» y «Entregado» de la vista previa (`LIVE` en `Preview.lua`), el botón «Ver el último resultado» y la línea del atajo en el pie de la página.
+**Siguiente:** F3 en una sesión nueva: cargar `AGENTS.md`, este plan, `docs/35-naowh-botin-competencia.md` (competencia; decisiones abiertas del owner: indicio BiS en el panel, nombre secreto → ¿omitir la fila o «?», guardar tiradas para un historial), `modules/Loot/wow/{UI,Preview,Page}.lua`, `modules/Loot/core/*.lua` y los artboards LootFlujo 2-3 / LootVarios B-D. F3 enciende las pestañas «Ya votaste» y «Entregado» de la vista previa (`LIVE` en `Preview.lua`), el botón «Ver el último resultado» y la línea del atajo en el pie de la página. En la prueba de F3, mirar también el panel encima de la ventana del juego cuando no cabe debajo y la moneda de Codicia. Aparte (no M3): regenerar `DungeonData.lua` entero trae Dire Maul partida en alas (NF cambió su fuente); revisarlo antes de regenerar.
 
 ## Checklist de cierre del hito
 
