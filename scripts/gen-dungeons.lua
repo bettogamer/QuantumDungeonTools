@@ -29,6 +29,14 @@ local MEASURED = {
   [3355] = { "The Butcher" }, -- Ruins of Lordaeron, ENCOUNTER_END + lockout (2026-11-13)
 }
 
+-- Bosses the lockout lists that the source has no encounterID for, inserted after `after`
+-- (route order). Game data: encounterID from FDJ's RunLogEncounters, order from FDJ's journal.
+local MISSING = {
+  -- Baelog, Eric and Olaf: friendly to the Alliance, so the lockout can mark them dead with no
+  -- fight (seen in game 2026-12-02: "Bosses 6/8" with them killed at 4:22). Never counted.
+  Uldaman = { { after = "Revelosh", ids = { 548 }, names = { "The Lost Dwarves" }, kind = "optional" } },
+}
+
 local list = {}
 _G.NaowhForever = { Journal = { AddDungeon = function(key, d) list[#list + 1] = { key = key, d = d } end } }
 
@@ -83,6 +91,13 @@ for _, e in ipairs(list) do
         end
       end
     end
+  end
+  for _, m in ipairs(MISSING[e.key] or {}) do
+    local at = #rows + 1
+    for i, r in ipairs(rows) do
+      if r.names[1] == m.after then at = i + 1 end
+    end
+    table.insert(rows, at, { ids = m.ids, names = m.names, kind = m.kind })
   end
   if d.instance and #rows > 0 then built[#built + 1] = { key = e.key, instance = d.instance, rows = rows } end
 end

@@ -17,6 +17,14 @@ describe("InstanceDungeons (datos generados)", function()
     end
   end)
 
+  it("The Lost Dwarves de Uldaman es opcional y va tras Revelosh (amistosos para la Alianza)", function()
+    local info = Dungeons.find(70, "The Lost Dwarves")
+    assert_eq(info.rare, true)
+    assert_eq(info.kind, "optional")
+    assert_eq(info.order, Dungeons.find(70, "Revelosh").order + 1)
+    assert_eq(Dungeons.find(70, "Ironaya").order, info.order + 1)
+  end)
+
   it("marca a Lordaeron Captain como rare", function()
     assert_eq(Dungeons.forEncounter(3408).rare, true)
     assert_eq(Dungeons.find(2999, "Lordaeron Captain").rare, true)

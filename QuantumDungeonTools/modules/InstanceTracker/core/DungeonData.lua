@@ -276,6 +276,7 @@ ns.InstanceDungeonData = {
   } },
   { key = "Uldaman", instance = 70, bosses = {
     { ids = { 547 }, names = { "Revelosh" } },
+    { ids = { 548 }, names = { "The Lost Dwarves" }, optional = true },
     { ids = { 549 }, names = { "Ironaya" } },
     { ids = { 1887 }, names = { "Obsidian Sentinel" } },
     { ids = { 551 }, names = { "Ancient Stone Keeper" } },
