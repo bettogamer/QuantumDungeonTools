@@ -22,6 +22,8 @@ local RAIL = 8              -- Craft.Scroll's rail (see the Instance Tracker pag
 local CONFIRM_SECS = 4      -- «Reset the module» asks for a second click within this time
 local DOT_MASK = [[Interface\CharacterFrame\TempPortraitAlphaMask]]
 local SELECT_W = 170        -- artboard
+local ROW_H = 58            -- a cell: label + a hint of up to two lines (the 46 of the IT cut them)
+local HINT_LINE = 12        -- one line of FONT.winRowSub, for the wrapping notes
 local CONTROL_MIN, TEXT_MIN = 110, 110
 local PRICE_H, PRICE_GAP, RADIO = 64, 10, 16
 local CELLS = { { "afterVote", "select" }, { "linger", "select" }, { "list", "select" },
@@ -201,7 +203,7 @@ end
 -- One cell: dot, label + hint, and the control on the right (a select or a switch).
 local function buildCell(parent, key, kind)
   local cell = CreateFrame("Frame", nil, parent)
-  cell:SetHeight(S.pageRowH)
+  cell:SetHeight(ROW_H)
   local rule = B.hline(cell, C.hairlineSoft)
   rule:SetPoint("BOTTOMLEFT")
   rule:SetPoint("BOTTOMRIGHT")
@@ -234,12 +236,15 @@ local function buildCell(parent, key, kind)
 
   local texts = L.LOOT_SET[key] or { key, "" }
   local k = B.text(cell, FONT.winRow, C.cream)
-  k:SetPoint("BOTTOMLEFT", cell, "LEFT", S.pagePadX + S.pageDot + S.pageIconGap, 1)
+  k:SetPoint("TOPLEFT", cell, "TOPLEFT", S.pagePadX + S.pageDot + S.pageIconGap, -9)
   k:SetPoint("RIGHT", ctrl, "LEFT", -S.pageIconGap, 0)
   k:SetText(texts[1])
   local h = B.text(cell, FONT.winRowSub, C.muted)
   h:SetPoint("TOPLEFT", k, "BOTTOMLEFT", 0, -2)
   h:SetPoint("RIGHT", ctrl, "LEFT", -S.pageIconGap, 0)
+  h:SetJustifyV("TOP")
+  h:SetWordWrap(true)
+  h:SetMaxLines(2)
   h:SetText(texts[2])
   cells[key] = entry
   return cell
@@ -281,7 +286,7 @@ local function buildFold(parent, anchor, onHeight)
   local wrap = CreateFrame("Frame", nil, body)
   local bodyH, lastP = 0, nil
   local function measure()
-    local h = 1 + math.ceil(#CELLS / cols) * S.pageRowH + padTop + ns.LootPreview:Height() + padBottom
+    local h = 1 + math.ceil(#CELLS / cols) * ROW_H + padTop + ns.LootPreview:Height() + padBottom
     if h == bodyH then return end
     bodyH = h
     body:SetHeight(bodyH)
@@ -299,7 +304,7 @@ local function buildFold(parent, anchor, onHeight)
     for i, cell in ipairs(list) do
       local col, line = (i - 1) % cols, math.floor((i - 1) / cols)
       cell:ClearAllPoints()
-      cell:SetPoint("TOPLEFT", body, "TOPLEFT", col * w, -(1 + line * S.pageRowH))
+      cell:SetPoint("TOPLEFT", body, "TOPLEFT", col * w, -(1 + line * ROW_H))
       cell:SetWidth(col == cols - 1 and bw - col * w or w)
       cell.vrule:SetShown(col < cols - 1)
     end
@@ -308,7 +313,7 @@ local function buildFold(parent, anchor, onHeight)
       if e.kind == "select" then e.control:GetFrame():SetWidth(sw) end
     end
     wrap:ClearAllPoints()
-    wrap:SetPoint("TOPLEFT", body, "TOPLEFT", padX, -(1 + math.ceil(#CELLS / cols) * S.pageRowH + padTop))
+    wrap:SetPoint("TOPLEFT", body, "TOPLEFT", padX, -(1 + math.ceil(#CELLS / cols) * ROW_H + padTop))
     wrap:SetPoint("RIGHT", body, "RIGHT", -padX, 0)
     measure()
   end
@@ -349,7 +354,7 @@ end
 
 -- PRICE: three radio cards (Vendor / Auction / Don't show) and the auction addon line.
 local function buildPrice(parent, anchor)
-  local f = card(parent, anchor, 12 + PRICE_H + 10 + 16 + 12)
+  local f = card(parent, anchor, 12 + PRICE_H + 10 + 16 + HINT_LINE + 12)   -- note: 2 lines
   local row = CreateFrame("Frame", nil, f)
   row:SetPoint("TOPLEFT", f, "TOPLEFT", S.pagePadX, -12)
   row:SetPoint("TOPRIGHT", f, "TOPRIGHT", -S.pagePadX, -12)
@@ -392,8 +397,11 @@ local function buildPrice(parent, anchor)
   local info = icon(f, "info")
   info:SetPoint("TOPLEFT", row, "BOTTOMLEFT", 0, -12)
   P.auction = B.text(f, FONT.winRowSub, C.muted)
-  P.auction:SetPoint("LEFT", info, "RIGHT", 8, 0)
+  P.auction:SetPoint("TOPLEFT", info, "TOPRIGHT", 8, 0)
   P.auction:SetPoint("RIGHT", f, "RIGHT", -S.pagePadX, 0)
+  P.auction:SetJustifyV("TOP")
+  P.auction:SetWordWrap(true)
+  P.auction:SetMaxLines(2)
   return f
 end
 

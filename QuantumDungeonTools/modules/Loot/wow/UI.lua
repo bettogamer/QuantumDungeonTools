@@ -259,6 +259,18 @@ local function gameWindowFor(rollID)
   return nil
 end
 
+-- Whether a panel of height h fits under `frame` before the screen's bottom edge. A frame we
+-- cannot measure (pcall fails, secret, nil) counts as room: hang below, as before.
+local function roomBelow(frame, p, h)
+  local ok, bottom = pcall(frame.GetBottom, frame)
+  if not ok or issecretvalue(bottom) or type(bottom) ~= "number" then return true end
+  local okS, fs = pcall(frame.GetEffectiveScale, frame)
+  local okP, ps = pcall(p.GetEffectiveScale, p)
+  if not (okS and okP) or issecretvalue(fs) or issecretvalue(ps)
+    or type(fs) ~= "number" or type(ps) ~= "number" then return true end
+  return bottom * fs - h * ps >= 0
+end
+
 local function targets()
   local list = {}
   if demo then
@@ -288,14 +300,23 @@ function UI:Refresh()
       byDrop[t.drop] = p
     end
     seen[t.drop] = true
+    local expanded = View.expanded(mode, #list, p.hovered)
+    local v = View.panel(t.drop, words(), SZ.maxRows, viewOpts())
+    local h = paint(p, v, expanded)
     p:ClearAllPoints()
-    local ok = pcall(p.SetPoint, p, "TOPLEFT", t.frame, "BOTTOMLEFT", 0, 0)
-    ok = ok and pcall(p.SetPoint, p, "TOPRIGHT", t.frame, "BOTTOMRIGHT", 0, 0)
+    local ok
+    -- Sides chosen by the OPEN height, so hovering a strip never flips it (and loses the hover).
+    if roomBelow(t.frame, p, UI.PanelHeight(v, true)) then
+      ok = pcall(p.SetPoint, p, "TOPLEFT", t.frame, "BOTTOMLEFT", 0, 0)
+      ok = ok and pcall(p.SetPoint, p, "TOPRIGHT", t.frame, "BOTTOMRIGHT", 0, 0)
+    else   -- window near the screen's bottom edge: hang above it instead of off-screen
+      ok = pcall(p.SetPoint, p, "BOTTOMLEFT", t.frame, "TOPLEFT", 0, 0)
+      ok = ok and pcall(p.SetPoint, p, "BOTTOMRIGHT", t.frame, "TOPRIGHT", 0, 0)
+    end
     if not ok then
       dismiss(p)
     else
-      local expanded = View.expanded(mode, #list, p.hovered)
-      place(p, paint(p, View.panel(t.drop, words(), SZ.maxRows, viewOpts()), expanded))
+      place(p, h)
     end
   end
   for d, p in pairs(byDrop) do

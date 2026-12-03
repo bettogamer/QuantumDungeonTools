@@ -20,10 +20,10 @@ local TABS = { "vote", "voted", "many", "done" }
 local LIVE = { vote = true, many = true }   -- tabs with content before F3
 local TAB_W = 104                           -- artboard: each trigger 104 px
 local PAD_TOP, PAD_BOTTOM = 26, 30          -- room for the «example» tag / the caption
-local HEAD_H, GAP = 34, 10                  -- title row (tabs are 32 high) and its gap
+local HEAD_H, GAP = 50, 10                  -- title row (tabs are 32 high) + hint line, and gap
 local SLOT_GAP = 16                         -- between items: room for the «game window» tag
 
-local kit, Craft, B, C, FONT, S
+local kit, Craft, B, C, FONT
 local P = { tab = "vote", slots = {} }      -- slot = { replica, panel }
 local onHeight
 
@@ -126,7 +126,7 @@ function Preview:Build(parent, heightChanged)
   kit = ns.Kit:Get()
   Craft = kit.Craft
   local Style = ns.InstanceTrackerStyle
-  C, FONT, S = Style.C, Style.FONT, Style.SIZE
+  C, FONT = Style.C, Style.FONT
   B = { text = function(p, font, color, justify)
     local fs = kit.newText(p, font)
     fs:SetShadowOffset(0, 0)
@@ -158,8 +158,9 @@ function Preview:Build(parent, heightChanged)
   end
 
   local hint = B.text(root, FONT.winRowSub, C.muted)
-  hint:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -2)
-  hint:SetPoint("RIGHT", tf, "LEFT", -S.pageIconGap, 0)
+  -- Under the tabs, full width: beside them it had ~150 px and was cut after three words.
+  hint:SetPoint("TOPLEFT", root, "TOPLEFT", 0, -36)
+  hint:SetPoint("RIGHT", root, "RIGHT", 0, 0)
   hint:SetText(L.LOOT_PV_HINT)
 
   local stage = CreateFrame("Frame", nil, root)
