@@ -155,5 +155,18 @@
   no se han comprobado).
 - **Origen:** reporte de jugadores con el cliente en español (2026-11-20).
 
+## bloqueo-cuenta-encuentros-de-la-otra-faccion
+
+- **Síntoma:** en Uldaman el widget decía «Jefes 6/8» con «The Lost Dwarves» muerto a los 4:22
+  sin haberlo peleado; Naowh Forever enseñaba 7 jefes.
+- **Causa:** la lista del bloqueo (`GetInstanceLockTimeRemainingEncounter`) trae encuentros que
+  la fuente de datos (NF) no tiene. Baelog, Eric y Olaf (encounter 548) son amistosos para la
+  Alianza y el juego los da por muertos sin pelea. Un nombre desconocido se contaba como jefe.
+- **Patrón correcto:** añadir el encuentro en la tabla `MISSING` de `scripts/gen-dungeons.lua`
+  con `kind = "optional"` (lista sí, cuenta no) y su sitio en la ruta.
+- **Ojo:** regenerar `DungeonData.lua` entero trae también cambios de la fuente de NF (Dire Maul
+  partida en alas, 2026-12-02): revisarlos antes de aceptar la regeneración completa.
+- **Origen:** run de Uldaman del owner (2026-12-02), commit `c7cfe6a`.
+
 <!-- Divergencias CONSCIENTES del estándar (hallazgo de /check-conformance declarado deuda)
      también viven aquí, con motivo y con lo que se hace en su lugar. -->
