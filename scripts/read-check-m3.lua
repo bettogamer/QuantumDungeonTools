@@ -84,6 +84,42 @@ for _, d in ipairs(c.drops or {}) do
   tally(encounter, d.encounter)
   for _, r in ipairs(d.rolls or {}) do tally(rolls, r) end
 end
+-- Which roll states the game actually sent (does NeedOffSpec ever show up?). `last` counts each
+-- player once per drop, by the state of its last update; `any` counts every update.
+local stateName = {}
+if type(s.enum) == "table" then
+  for k, v in pairs(s.enum) do stateName[tostring(v)] = k end
+end
+local anyState, lastState, lastByDrop, winState = {}, {}, {}, {}
+for _, d in ipairs(c.drops or {}) do
+  local key = str(d.encounterID) .. ":" .. str(d.lootListKey)
+  for _, r in ipairs(d.rolls or {}) do
+    local st = str(r.state)
+    anyState[st] = (anyState[st] or 0) + 1
+    lastByDrop[key] = lastByDrop[key] or {}
+    lastByDrop[key][str(r.playerGUID)] = st
+  end
+  if type(d.winner) == "table" then
+    lastByDrop[key] = lastByDrop[key] or {}
+    lastByDrop[key].__winner = str(d.winner.state)
+  end
+end
+for _, players in pairs(lastByDrop) do
+  for who, st in pairs(players) do
+    local acc2 = who == "__winner" and winState or lastState
+    acc2[st] = (acc2[st] or 0) + 1
+  end
+end
+local function printStates(title, t)
+  print(title)
+  for _, k in ipairs(sorted(t)) do
+    print(("  %-14s (%s) %d"):format(stateName[k] or "?", k, t[k]))
+  end
+end
+printStates("\nroll states, every update:", anyState)
+printStates("roll states, final per player and drop:", lastState)
+printStates("winner states, per drop:", winState)
+
 printTally("\nhistory info fields:", info)
 printTally("rollInfos fields (every player of every update):", rolls)
 printTally("winner fields:", winner)
