@@ -7,6 +7,34 @@
 > libro propio y todo lo de la lista «Fuera» de §Fases. **Una sesión por fase.** Este doc es el
 > registro vivo: el estado real del hito vive AQUÍ.
 
+## Cambio de rumbo (owner, 2026-12-06): lista de tiradas aparte
+
+Tras probar el módulo en mazmorra, el owner cambia el diseño. **Las fases F2–F6 de abajo
+describen el diseño anterior y hay que replanificarlas antes de tocar código**; F1 (modelo y
+eventos) sigue valiendo tal cual.
+
+- **La ventana del juego no se toca** y ya no le colgamos nada. Desaparecen el panel pegado
+  debajo (F2) y la tarjeta propia de «ya votaste» (F3).
+- **Una ventana nuestra aparte**, movible, con una fila por objeto: la idea de la ventana
+  «Loot Rolls» de retail, sin agrupar por jefe. Las filas entregadas se van solas tras un
+  tiempo, con la X de la fila o con «Limpiar entregados».
+- **Diseño elegido: versión B** del lienzo, página «Botín (votaciones)», artboards
+  `LootListaB` (votando, entregado, tooltip) y `LootListaBEstados` (empate, tú pasaste, lista
+  vacía). `LootFlujo` y `LootVarios` quedan SUSTITUIDOS; `LootLista` y `LootListaDetalle`,
+  DESCARTADOS.
+- **Decidido:** nombre del objeto en color de calidad; cabecera con dos cifras (votándose,
+  entregados), sin «Tuyos»; iconos de tirada del juego (`UI-GroupLoot-Dice-Up`, `-Coin-Up`,
+  `-Pass-Up`); un solo grupo «Necesidad» en el tooltip (en 30 votos reales grabados el juego
+  solo mandó `NeedMainSpec`; si llega `NeedOffSpec`, se parte en dos); tira de votos en orden
+  fijo (tú primero, luego el grupo).
+- **Se mantiene:** precio vendedor / subasta, BOE, «Ver el último resultado», «Probar con un
+  ejemplo», el atajo y la página de ajustes (hay que revisar qué ajustes de AppBotin sobran,
+  p. ej. «Después de votar»).
+- **Abierto (owner):** tiempo por defecto antes de que una fila se vaya; qué hace la X de la
+  ventana; tooltip del objeto al pasar por el icono; cómo desempata Forever (`isTied` llega
+  público, sin medir el flujo).
+- Crítica de UX de la versión B y lo que se aplicó: `docs/37-botin-lista-b-critica-ux.md`.
+
 ## Contexto
 
 M1 (Instance Tracker) y M2 (Minimap Lens) están en beta para la guild (`0.2.0-beta.1`, con tag).
