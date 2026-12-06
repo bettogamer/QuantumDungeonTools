@@ -9,9 +9,8 @@
 
 ## Cambio de rumbo (owner, 2026-12-06): lista de tiradas aparte
 
-Tras probar el módulo en mazmorra, el owner cambia el diseño. **Las fases F2–F6 de abajo
-describen el diseño anterior y hay que replanificarlas antes de tocar código**; F1 (modelo y
-eventos) sigue valiendo tal cual.
+Tras probar el módulo en mazmorra, el owner cambia el diseño. Las fases están **replanificadas en §Fases (L1–L5)**; las F2–F6 antiguas quedan como
+«[Anterior]». F1 (modelo y eventos) sigue valiendo tal cual.
 
 - **La ventana del juego no se toca** y ya no le colgamos nada. Desaparecen el panel pegado
   debajo (F2) y la tarjeta propia de «ya votaste» (F3).
@@ -34,8 +33,8 @@ eventos) sigue valiendo tal cual.
   la **X de la ventana la cierra hasta la siguiente tirada**, que la vuelve a abrir sola.
   El ratón sobre el **icono** enseña el tooltip del objeto del juego; sobre el resto de la
   fila, el de tiradas.
-- **Página de ajustes:** propuesta en el artboard `AppBotinLista` (página «Ventana
-  principal»), **pendiente del OK del owner**. Quita «Después de votar», «Lista de votos» y
+- **Página de ajustes:** artboard `AppBotinLista` (página «Ventana principal»), **aprobada
+  por el owner (2026-12-06)**. Quita «Después de votar», «Lista de votos» y
   «Spec»; «Mostrar el resultado» pasa a «Quitar los entregados» (60 s); añade «Abrir la
   lista», «Cifras de la sesión» y «Posición de la ventana».
 - **Abierto:** cómo desempata Forever (`isTied` llega público, sin medir el flujo).
@@ -97,26 +96,161 @@ precio (F4) y página (F5). Al final, la run real (F6).
 
 ## Fases
 
+Replanificadas el 2026-12-06 para la lista de tiradas (ver «Cambio de rumbo»). **Una sesión por
+fase.** Las secciones «[Anterior]» de más abajo son el registro del diseño del panel colgado: se
+conservan por lo que ya se entregó y se midió, no como plan.
+
 | Fase | Feature | Estado | Nota |
 |------|---------|--------|------|
-| **F0** | Diseño en el lienzo | ✅ OK del owner (2026-11-28) | LootFlujo, LootVarios, AppBotin (página «Botín (votaciones)» + «Ventana principal») |
-| **F1** | Modelo de la votación y eventos | 🔨 CÓDIGO LISTO (2026-11-30); falta la foto estática de `/qdt check m3` y la grabación real en F6 | `modules/Loot/core/Roll.lua` (puro) + `wow/Rolls.lua` (eventos, lecturas guardadas) + `/qdt check m3`; sin UI |
-| **F2** | Lista pegada a la ventana del juego + ejemplo | 🔨 CÓDIGO LISTO (2026-11-30), desplegado; guion B1-B6 en §F2 | LootFlujo 1 y LootVarios A; «Probar con un ejemplo» / `/qdt loot demo` |
-| **F3** | Tras votar y al entregar | ⬜ PENDIENTE | tarjeta propia (LootFlujo 2, LootVarios B/C), línea de entregado (LootFlujo 3, LootVarios D), permanencia (`linger`), animaciones con Weave, «Ver el último resultado» + atajo |
-| **F4** | Precio, BOE y spec | ⬜ PENDIENTE | vendedor / subasta (Auctionator, TSM, Auctioneer, AuctionMaster) / nada; sin addon de subasta → vendedor |
-| **F5** | Página del módulo + ajustes | ✅ PROBADA in-game (2026-12-02); arreglos: textos a dos líneas, panel encima si no cabe debajo, moneda en Codicia (los dos últimos sin ver aún) | AppBotin, `db.loot`, Restablecer, aviso con mando, entrada del sidebar, Novedades |
-| **F6** | Run en mazmorra | ⬜ PENDIENTE | verificación real agrupada (con los restos de M1/M2 si siguen abiertos) |
+| **F0** | Diseño en el lienzo | ✅ OK del owner (2026-12-06) | `LootListaB`, `LootListaBEstados` (página «Botín (votaciones)») y `AppBotinLista` (página «Ventana principal») |
+| **F1** | Modelo de la votación y eventos | ✅ CÓDIGO LISTO y grabado en run real (2026-12-02) | `core/Roll.lua` + `wow/Rolls.lua` + `/qdt check m3`. Sin cambios de fondo; L1 lo amplía |
+| **L1** | Modelo y vista de la lista (puro) | ⬜ PENDIENTE | filas, tira de votos, tooltip, cabecera, quitar filas, empate, ajustes nuevos. Solo tests |
+| **L2** | La ventana de la lista + ejemplo | ⬜ PENDIENTE | `wow/List.lua`; se retira el panel colgado; `/qdt loot`, «Ver el último resultado», atajo. Prueba fuera de mazmorra con el ejemplo |
+| **L3** | Precio y BOE en el tooltip | ⬜ PENDIENTE | lo de la F4 anterior, ahora dentro del tooltip de la fila |
+| **L4** | Página del módulo | ⬜ PENDIENTE | `AppBotinLista`: ajustes nuevos y vista previa con la lista de verdad |
+| **L5** | Run en mazmorra y cierre | ⬜ PENDIENTE | verificación real agrupada, empate y `NeedOffSpec`, `ui-critic` con capturas, release |
 
-> **Fuera de este hito** (decidido por el owner el 2026-11-28; anotado aquí para no
-> re-litigarlo cada sesión):
-> - **% de mejora**.
-> - **Aspecto, posición o tamaño de la ventana del juego**: QDT no la mueve. Por eso caen
->   `look`, `spot`, `size`, `opens` y `rightMin` de Need.
-> - **Efectos `fun`** (el 100 y el 1).
-> - **Filtro del chat** y **compartir en el chat**: después.
+> **Fuera de este hito** (owner, 2026-11-28 y 2026-12-06; anotado para no re-litigarlo):
+> - **% de mejora**, **efectos `fun`** (el 100 y el 1), **filtro del chat**, **compartir en el chat**.
+> - **Aspecto, posición o tamaño de la ventana del juego**: QDT no la toca.
 > - **Libro / historial propio**: el botín por jefe irá al detalle del Historial en la v1.1.
-> - **Contador de victorias** y **ocultar en combate**: después.
-> - **Navegación con mando**: solo se detecta el mando y se avisa.
+> - **Contador de victorias** (la cifra «Tuyos») y **ocultar en combate**: después.
+> - **Agrupar por jefe**: la lista no agrupa.
+> - Decisiones abiertas de `docs/35-naowh-botin-competencia.md` (indicio BiS, guardar tiradas
+>   para un historial): no entran salvo que el owner las abra.
+
+### Qué se reaprovecha y qué se retira
+
+- **Se queda:** `core/Roll.lua`, `wow/Rolls.lua`, `wow/CheckM3.lua`, `core/Demo.lua` (con guion
+  nuevo), `core/Settings.lua` (con claves nuevas), `core/Style.lua`, el armazón de
+  `wow/Page.lua` y `wow/Preview.lua`, la entrada del sidebar, la tarjeta de Inicio y `/qdt loot`.
+- **Se retira:** de `wow/UI.lua`, el panel pegado a `GroupLootFrameN`, la colocación
+  encima/debajo, la réplica «ventana del juego» del ejemplo y el aviso con mando (la lista no
+  depende de la ventana del juego, así que con mando funciona igual). De `core/View.lua`,
+  `View.expanded` y `View.panel`. Los ajustes `afterVote`, `list` y `spec`.
+- Los tres arreglos de F2 de `docs/36` (panel sobre la barra de acciones, strata con la ventana
+  vecina) **dejan de aplicar**. Sigue vivo uno: el total de votantes debe bajar cuando alguien
+  sale del grupo (va en L1).
+
+## L1 — Modelo y vista de la lista (puro, con tests)
+
+**Alcance:** todo lo que la ventana necesita saber, sin tocar la UI. Solo `core/` y tests.
+
+- `core/Roll.lua`:
+  - `linger` por defecto **60** s. Valores: 15, 30, 60, 120, `"leave"` (al salir de la
+    mazmorra) y `"never"`. Un `linger` viejo que no esté en la lista (5, 10, 20) cae a 60.
+  - **Quitar filas:** `Roll.dismiss(store, key)` (la X de una fila) y `Roll.clearDone(store)`
+    («Limpiar entregados»; no toca las que se están votando). Una fila con el ratón encima no
+    caduca: `Roll.expire` recibe la clave que hay que respetar.
+  - **Empate:** leer `isTied` del history (llega público en la grabación) y exponerlo en el
+    drop. Mientras haya empate no hay ganador ni empieza la permanencia.
+  - **Total de votantes:** quien sale del grupo deja de contar en «n/total».
+  - `store.last` sigue guardando el último reparto para «Ver el último resultado».
+- `core/View.lua` (sustituye a `View.panel`):
+  - `View.listRow(drop, words)`: estado `live` / `tie` / `won` / `allPassed`; nombre y calidad;
+    para `live`, tiempo restante, «Te toca» / «n/total votos» / «Pasaste» y la tira de votos;
+    para `won`, ganador, clase, tipo de tirada, número y si es tuyo.
+  - **Tira de votos:** orden fijo, igual en todas las filas: tú primero y después el resto por
+    nombre. Decisión del agente: el orden real del grupo exigiría `UnitName` de `partyN`, que en
+    Forever puede llegar secreto; el nombre del history es público. Tope de 8 huecos; con más,
+    «+N».
+  - `View.tooltip(drop, words)`: grupos Necesidad, Codicia, Pasar y Aún eligiendo, de mayor a
+    menor tirada dentro de cada uno. Un solo grupo de Necesidad; se parte en principal y
+    secundaria **solo si** algún voto del drop trae `NeedOffSpec`. Antes de revelarse las
+    tiradas, solo nombres. Las barras llevan el número tal cual (1–100) y la del ganador marcada.
+  - `View.header(store)`: cuántos se están votando y cuántos están entregados.
+- `core/Settings.lua`: claves `open` (`"auto"` | `"manual"`), `linger`, `stats`, `boe`,
+  `dungeonOnly`, `price`. Se van `afterVote`, `list` y `spec`: los valores viejos se quedan en
+  `db.loot` sin leerse, así que **no se sube `DB_VERSION`**. La línea resumen del plegable pasa
+  a «se abre sola · entregados 60 s · con cifras y BOE».
+- `core/Demo.lua`: guion nuevo del ejemplo, con dos objetos votándose, uno entregado, uno tuyo,
+  un «Todos pasaron» y un empate. `Demo.PREVIEW` da las fotos fijas Votando / Entregado /
+  Empate / Vacía para L4.
+
+**Verificación:** tests de `Roll` (linger, dismiss, clearDone, empate, total), `View` (cada
+estado de fila, orden de la tira, grupos del tooltip, partición con `NeedOffSpec`), `Settings`
+y `Demo`. luac, luacheck y taintlint. Nada in-game.
+
+## L2 — La ventana de la lista + ejemplo
+
+**Alcance:** la lista en pantalla, según `LootListaB` y `LootListaBEstados`. Archivo nuevo
+`modules/Loot/wow/List.lua`; `wow/UI.lua` se queda en lo que la lista y la vista previa
+compartan, o desaparece.
+
+- **Ventana:** componentes de Craft, fondo sólido, texto sin contorno, BettoGeo ≥ Medium, texto
+  mínimo 10 px. Se mueve arrastrando el título y recuerda su sitio en `db.loot`. Sitio inicial
+  fuera del tercio inferior de la pantalla (propuesta: a la derecha del centro).
+- **Cabecera:** título, rueda (abre la página del módulo), X. Debajo, las dos cifras si el
+  ajuste `stats` está encendido.
+- **Filas** (pool, lo más nuevo arriba):
+  - votándose: icono con borde de calidad, nombre en color de calidad, tira de votos, cuenta
+    atrás (coral en los últimos 10 s), «Te toca» en coral, barra de tiempo en el borde inferior;
+  - entregada: dado o moneda del juego en la esquina del icono, ✓ + ganador en color de clase,
+    tirada a la derecha; fondo cian y etiqueta «TUYO» si es tuya; «Todos pasaron»; «Empate»;
+  - iconos de tirada: `Interface\Buttons\UI-GroupLoot-Dice-Up`, `-Coin-Up`, `-Pass-Up`
+    (Pasar desaturado con `SetDesaturated`).
+- **Tooltips:** ratón sobre el icono → tooltip del objeto del juego (`GameTooltip:SetHyperlink`);
+  sobre el resto de la fila → el de tiradas (propio, con barras). Las barras son texturas de
+  ancho fijo calculado, no `StatusBar`: las tiradas llegan públicas, y si alguna llegara
+  secreta la fila enseña «—» sin barra.
+- **Quitar filas:** la X sale al pasar el ratón; «Limpiar entregados» en el pie; desvanecido al
+  caducar `linger`, con el alto colapsando. Con más de 6 entregadas, scroll.
+- **Abrir y cerrar:** con `open = "auto"`, se abre sola con la primera tirada. La X la cierra
+  hasta la siguiente tirada. Sin filas se cierra sola. `/qdt loot` la abre a mano; si no hay
+  nada, enseña el último resultado o el estado «Nada por repartir».
+- **«Ver el último resultado»** y su atajo sin tecla por defecto.
+- **`dungeonOnly`:** fuera de un grupo de mazmorra la lista no sale.
+- **Animación:** entrada y salida de la ventana y de cada fila con `Weave.tween`; nunca
+  `Show()`/`Hide()` a secas.
+- **Ejemplo:** `/qdt loot demo` y «Probar con un ejemplo» reproducen el guion de L1 sobre la
+  lista de verdad. Ya no hace falta réplica de la ventana del juego.
+- **Taint:** la lista no toca `GroupLootFrame` ni `GroupLootContainer`. Toda lectura sigue
+  pasando por el `read()` de `wow/Rolls.lua` (`issecretvalue` primero, `pcall` después).
+
+**Verificación:** luac, luacheck, taintlint, tests; `deploy-local` y guion de prueba fuera de
+mazmorra con el ejemplo (cada estado de fila, los dos tooltips, X de fila, Limpiar, X de la
+ventana, mover y `/reload`, último resultado). El guion se escribe al entregar la fase.
+
+## L3 — Precio y BOE en el tooltip
+
+**Alcance:** lo de la F4 anterior, ahora en la cabecera del tooltip de la fila.
+
+- Precio de vendedor, de subasta (Auctionator, TSM, Auctioneer, AuctionMaster, en ese orden) o
+  ninguno, según `price`. Sin addon de subasta, cae al de vendedor y lo dice.
+- Dinero siempre con iconos de moneda (`GetCoinTextureString` con tamaño explícito).
+- Etiqueta «Se liga al equiparlo» si `boe` está encendido.
+
+**Verificación:** tests del selector de precio; prueba in-game con el ejemplo y con y sin addon
+de subasta.
+
+## L4 — Página del módulo
+
+**Alcance:** `AppBotinLista`. Se adaptan `wow/Page.lua` y `wow/Preview.lua`.
+
+- Descripción nueva de la cabecera y de la tarjeta de Inicio.
+- Tarjeta MÓDULO sin cambios (switch, `/qdt loot`, «Ver el último resultado», «Probar con un
+  ejemplo»).
+- Grupo **LISTA DE TIRADAS** con seis celdas: Abrir la lista, Quitar los entregados, Cifras de
+  la sesión, Etiqueta BOE, Solo en grupo de mazmorra y Posición de la ventana (botón «Volver al
+  sitio inicial»).
+- **Vista previa** con la lista de verdad (mismo código que L2, con `parent`) y pestañas
+  Votando · Entregado · Empate · Vacía. Responde al momento a los ajustes y al precio.
+- PRECIO, el pie con el atajo y «Restablecer el módulo»: como estaban.
+- Novedades, CHANGELOG y textos en inglés y esMX.
+
+**Verificación:** tests de `Settings`; guion in-game de la página (se escribe al entregar).
+
+## L5 — Run en mazmorra y cierre
+
+**Alcance:** una run en grupo con tiradas reales, agrupada con lo que quede abierto de M1/M2.
+
+- El owner firma la lista en vivo: filas, tira de votos, tooltips, caducidad a los 60 s.
+- Se lee `_checkM3` con `lua scripts/read-check-m3.lua`: recuento de estados (¿aparece
+  `NeedOffSpec`?) y qué manda el juego en un empate (`isTied`).
+- `ui-critic` sobre capturas reales, ahora sí con pantalla.
+- Cierre del hito según el checklist de abajo; se publica como `0.3.0-beta.1`.
+
+**Gotchas in-game:** _(se rellenan al probar)._
 
 ---
 
@@ -190,7 +324,7 @@ luacheck y taintlint. Nada que firmar in-game en esta fase; la autoprueba se rec
 
 La grabación se queda armada para la run de F6.
 
-## F2 — Lista pegada a la ventana del juego + ejemplo
+## [Anterior] F2 — Lista pegada a la ventana del juego + ejemplo
 
 **Alcance:**
 - **El panel (LootFlujo 1).**
@@ -274,7 +408,7 @@ cliente en español.
   - los textos en inglés y esMX: «Votes», «Need», «You», «Main», «Off», «example»;
   - el deploy y el guion de la prueba.
 
-## F3 — Tras votar y al entregar
+## [Anterior] F3 — Tras votar y al entregar
 
 **Alcance:**
 - **La tarjeta propia (LootFlujo 2, LootVarios B/C).**
@@ -294,7 +428,7 @@ cliente en español.
   - Se lanza desde el botón de la página, desde `/qdt loot last` y desde el atajo `QDT_LOOT_LAST`
     de `Bindings.xml`, que va sin tecla por defecto como el de Lens.
 
-## F4 — Precio, BOE y spec
+## [Anterior] F4 — Precio, BOE y spec
 
 **Alcance:**
 - **El precio, según el ajuste:**
@@ -311,7 +445,7 @@ cliente en español.
   `bindOnPickUp` de `GetLootRollItemInfo`.
 - **La spec principal / secundaria** junto a cada Necesidad, con un ajuste para quitarla.
 
-## F5 — Página del módulo + ajustes
+## [Anterior] F5 — Página del módulo + ajustes
 
 > **Adelantada delante de F3** (owner, 2026-12-02). En grupo casi nunca se llega a ver el panel,
 > así que hace falta una forma de estudiarlo sin botín real. Diseño aprobado el mismo día:
@@ -389,7 +523,7 @@ cliente en español.
 
 Las firmas B1-B6 de F2 se repasan en la misma sesión, con la letra nueva.
 
-## F6 — Run en mazmorra
+## [Anterior] F6 — Run en mazmorra
 
 **Alcance:** una run en grupo con tiradas reales. Se lee `_checkM3` con el reductor y el owner
 firma la parte visual. Las pruebas de mazmorra van todas juntas, según la memoria de pruebas
@@ -408,7 +542,7 @@ muestra que el history no da tiradas o nombres públicos, se reabre el punto abi
 | 4 | El voto Transmog | agente | Se cuenta como Necesidad, sin icono propio (el lienzo no lo dibuja) | ⬜ |
 | 5 | Versión y visibilidad mientras se desarrolla | **owner** | Desarrollo en `main`; «Botín» no aparece en el sidebar hasta F5; se publica como `0.3.0-beta.1` al cerrar F6 | ✅ owner 2026-11-30: la recomendación |
 
-**Siguiente:** F3 en una sesión nueva. Empezar por los 3 arreglos de F2 de `docs/36-botin-capturas-run-2026-12-02.md` (panel encima si la ventana está en el tercio inferior; total M baja cuando alguien sale del grupo; franja desplegada tras la 2.ª ventana del juego) y recordar que el chat no trae los Pasar. Cargar `AGENTS.md`, este plan, `docs/35-naowh-botin-competencia.md` (competencia; decisiones abiertas del owner: indicio BiS en el panel, nombre secreto → ¿omitir la fila o «?», guardar tiradas para un historial), `modules/Loot/wow/{UI,Preview,Page}.lua`, `modules/Loot/core/*.lua` y los artboards LootFlujo 2-3 / LootVarios B-D. F3 enciende las pestañas «Ya votaste» y «Entregado» de la vista previa (`LIVE` en `Preview.lua`), el botón «Ver el último resultado» y la línea del atajo en el pie de la página. En la prueba de F3, mirar también el panel encima de la ventana del juego cuando no cabe debajo y la moneda de Codicia. Aparte (no M3): regenerar `DungeonData.lua` entero trae Dire Maul partida en alas (NF cambió su fuente); revisarlo antes de regenerar.
+**Siguiente:** L1 en una sesión nueva. Cargar `AGENTS.md`, este plan (secciones «Cambio de rumbo», «Fases» y «L1»), `docs/LECCIONES.md`, `modules/Loot/core/*.lua` y `tests/modules/Loot/*_spec.lua`. El diseño está en los artboards `LootListaB` y `LootListaBEstados` del lienzo (leer con `project/<nombre>.dc.html`); la crítica de UX ya aplicada, en `docs/37-botin-lista-b-critica-ux.md`. L1 no toca la UI ni necesita prueba in-game. Aparte (no M3): regenerar `DungeonData.lua` entero trae Dire Maul partida en alas (NF cambió su fuente); revisarlo antes de regenerar.
 
 ## Checklist de cierre del hito
 
