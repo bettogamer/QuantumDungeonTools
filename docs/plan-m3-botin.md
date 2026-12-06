@@ -30,9 +30,10 @@ eventos) sigue valiendo tal cual.
 - **Se mantiene:** precio vendedor / subasta, BOE, «Ver el último resultado», «Probar con un
   ejemplo», el atajo y la página de ajustes (hay que revisar qué ajustes de AppBotin sobran,
   p. ej. «Después de votar»).
-- **Abierto (owner):** tiempo por defecto antes de que una fila se vaya; qué hace la X de la
-  ventana; tooltip del objeto al pasar por el icono; cómo desempata Forever (`isTied` llega
-  público, sin medir el flujo).
+- **Decidido (2026-12-06):** una fila entregada se va a los **60 s** por defecto (ajustable);
+  la **X de la ventana la cierra hasta la siguiente tirada**, que la vuelve a abrir sola.
+- **Abierto (owner):** tooltip del objeto al pasar por el icono; cómo desempata Forever
+  (`isTied` llega público, sin medir el flujo).
 - Crítica de UX de la versión B y lo que se aplicó: `docs/37-botin-lista-b-critica-ux.md`.
 
 ## Contexto
