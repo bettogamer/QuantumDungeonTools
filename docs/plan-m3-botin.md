@@ -32,8 +32,13 @@ eventos) sigue valiendo tal cual.
   p. ej. «Después de votar»).
 - **Decidido (2026-12-06):** una fila entregada se va a los **60 s** por defecto (ajustable);
   la **X de la ventana la cierra hasta la siguiente tirada**, que la vuelve a abrir sola.
-- **Abierto (owner):** tooltip del objeto al pasar por el icono; cómo desempata Forever
-  (`isTied` llega público, sin medir el flujo).
+  El ratón sobre el **icono** enseña el tooltip del objeto del juego; sobre el resto de la
+  fila, el de tiradas.
+- **Página de ajustes:** propuesta en el artboard `AppBotinLista` (página «Ventana
+  principal»), **pendiente del OK del owner**. Quita «Después de votar», «Lista de votos» y
+  «Spec»; «Mostrar el resultado» pasa a «Quitar los entregados» (60 s); añade «Abrir la
+  lista», «Cifras de la sesión» y «Posición de la ventana».
+- **Abierto:** cómo desempata Forever (`isTied` llega público, sin medir el flujo).
 - Crítica de UX de la versión B y lo que se aplicó: `docs/37-botin-lista-b-critica-ux.md`.
 
 ## Contexto
